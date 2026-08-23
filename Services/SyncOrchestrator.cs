@@ -631,6 +631,13 @@ public class SyncOrchestrator
             // ! The row already holds a verdict on every one of these files. Restating it as a
             //   set-aside takes the item off the card that verdict belongs on.
             case AcquireResult.NothingNew:
+                // ! A reopened row carries no verdict of its own.
+                if (HoldsNoVerdict(record))
+                {
+                    record.Status = SyncStatus.SetAside;
+                    record.Message = NothingNewMessage;
+                }
+
                 SafeUpsert(record, SubtitleStageKind.Acquire);
                 break;
 
@@ -682,6 +689,13 @@ public class SyncOrchestrator
             AcquireResult.Exhausted => StageOutcome.Failed,
             _ => StageOutcome.Skipped
         };
+
+    internal const string NothingNewMessage =
+        "Set aside: every subtitle offered for this language had already been tried.";
+
+    // Whether the row reached this close carrying no outcome of its own.
+    internal static bool HoldsNoVerdict(SyncRecord record)
+        => record.Status == SyncStatus.Pending;
 
     // ! The time is stamped on every close and is what the retry gate reads. The stamp is the
     //   answered half, and its absence is what stops a wall parking the row.

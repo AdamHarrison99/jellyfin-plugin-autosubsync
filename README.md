@@ -11,13 +11,9 @@ they belong to, using a pinned build of
 - **Removes duplicate external subtitles** — same content and formatting, backed up first.
 - **Converts image-based subtitles to text** — PGS, VobSub, and DVB bitmaps, via OCR.
 - **Removes hearing-impaired tags** — `[door creaks]`, `(SIGHS)`, and speaker labels.
-- **Downloads subtitles for a language you have none in** — through your own provider plugins, and
-  only kept when the audio check confirms it.
+- **Downloads subtitles for a language you set** — through your own provider plugin(s) (Open Subtitles, Subbuzz, etc, with the ability to add others).
 
-Runs nightly, on newly added items, or on demand, and remembers what it has done so the expensive
-first pass happens once.
-
-It does not talk to the \*arr stack; it is a deliberately self-contained alternative to Bazarr.
+It **does not** talk to the \*arr stack; This plugin is a deliberate, self-contained alternative to Bazarr.
 
 ## Requirements
 
@@ -76,6 +72,9 @@ turning it off.
 | Synchronize new items as they are added | Off | Picks up what Jellyfin downloads without waiting for the nightly scan. |
 | Refresh the item after writing a subtitle | Off | Re-indexes it so the subtitle appears without a manual scan. |
 
+By scheduled, the scheduled task runs nightly, on newly added items, or on demand, and remembers what it has done so the expensive
+first pass happens once.
+
 A subtitle is synced once and then left alone — but changing a setting that would have produced a
 different result puts the affected subtitles back in the queue. **Retry failed subtitles** does the
 same for anything that failed or was rejected by the audio check, releases any item waiting out its
@@ -113,8 +112,6 @@ Image-based subtitles and hearing-impaired text are handled by [Subtitle
 Edit](https://github.com/SubtitleEdit/subtitleedit) by Nikolaj Olsson, via its headless `seconv`
 converter. The OCR itself is [Tesseract](https://github.com/tesseract-ocr/tesseract), maintained by
 the Tesseract OCR community and originally developed at HP and Google.
-
-This plugin decides what to sync, when, and where the result goes.
 
 ---
 

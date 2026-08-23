@@ -270,7 +270,13 @@ void Decisions()
     {
         var stretch = new OffsetChange(400, SyncVerifier.DriftWithinMs + 300, 1.04);
         var shortTitle = Decide(
-            new VerificationResult(SyncVerdict.Aligned, 170, null, SyncVerifier.DriftWindows - 1, 2.1),
+            new VerificationResult(
+                SyncVerdict.Aligned,
+                170,
+                null,
+                SyncVerifier.DriftWindows - 1,
+                2.1,
+                PlannedWindows: SyncVerifier.DriftWindows - 1),
             stretch);
         var flatTitle = Decide(Unmeasured(), stretch);
 
@@ -284,10 +290,35 @@ void Decisions()
             : null;
     });
 
+    // ! The reason is chosen on the windows planned. A short read is not a short title.
+    Check("a plan of six that read four is not called too short", () =>
+    {
+        var underRead = new VerificationResult(
+            SyncVerdict.Aligned,
+            170,
+            null,
+            SyncVerifier.DriftWindows - 2,
+            2.1,
+            PlannedWindows: SyncVerifier.DriftWindows);
+        var d = Decide(underRead, new OffsetChange(400, SyncVerifier.DriftWithinMs + 300, 1.04));
+
+        if (d.Kind != SyncDecisionKind.UnmeasuredStretch) { return $"wrong branch: {d.Kind}"; }
+
+        return d.Message!.Contains("too short", StringComparison.Ordinal)
+            ? "an under-read title claimed it was too short"
+            : null;
+    });
+
     Check("a flat coarse reading releases a rescale the drift test never judged", () =>
     {
         var released = new VerificationResult(
-            SyncVerdict.Aligned, 170, null, SyncVerifier.DriftWindows - 2, 2.1, CoarseDriftMs: 100);
+            SyncVerdict.Aligned,
+            170,
+            null,
+            SyncVerifier.DriftWindows - 2,
+            2.1,
+            CoarseDriftMs: 100,
+            PlannedWindows: SyncVerifier.DriftWindows - 2);
         var d = Decide(released, new OffsetChange(400, SyncVerifier.DriftWithinMs + 300, 1.04));
 
         if (!d.Accepted) { return $"the release was refused: {d.Message}"; }
@@ -446,10 +477,10 @@ static VerificationResult Aligned()
 
 // Aligned, on a title whose drift the check never measured.
 static VerificationResult Unmeasured()
-    => new(SyncVerdict.Aligned, SyncVerifier.TypicalLeadMs, null, 12, 2.1);
+    => new(SyncVerdict.Aligned, SyncVerifier.TypicalLeadMs, null, 12, 2.1, PlannedWindows: 12);
 
 static VerificationResult Inconclusive()
-    => new(SyncVerdict.Inconclusive, null, null, 12, 1.1);
+    => new(SyncVerdict.Inconclusive, null, null, 12, 1.1, PlannedWindows: 12);
 
 static OffsetChange Moved(long constantMs) => new(constantMs, 0, 1.0);
 
@@ -766,6 +797,32 @@ void AcquireGates()
         return SyncOrchestrator.StageFor(AcquireResult.Kept) == StageOutcome.Succeeded
             ? null
             : "a kept download was not a success";
+    });
+
+    // ! A reopen clears the verdict the NothingNew arm preserves. Left pending, the row reads
+    //   as waiting forever and no retry gate can reach it.
+    Check("a reopened row a scan found nothing new for stops waiting", () =>
+    {
+        if (!SyncOrchestrator.HoldsNoVerdict(new SyncRecord { Status = SyncStatus.Pending }))
+        {
+            return "a reopened row was read as holding a verdict";
+        }
+
+        foreach (var status in new[]
+                 {
+                     SyncStatus.SetAside,
+                     SyncStatus.Failed,
+                     SyncStatus.Synced,
+                     SyncStatus.Skipped
+                 })
+        {
+            if (SyncOrchestrator.HoldsNoVerdict(new SyncRecord { Status = status }))
+            {
+                return $"{status} was restated as a set-aside";
+            }
+        }
+
+        return null;
     });
 }
 

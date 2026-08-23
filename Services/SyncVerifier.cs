@@ -15,6 +15,7 @@ public enum SyncVerdict
     Inconclusive
 }
 
+// ! Windows is what the read returned. PlannedWindows is what the plan asked for.
 public readonly record struct VerificationResult(
     SyncVerdict Verdict,
     int? BestShiftMs,
@@ -24,7 +25,8 @@ public readonly record struct VerificationResult(
     int Hits = 0,
     int Floor = 0,
     int Onsets = 0,
-    int? CoarseDriftMs = null);
+    int? CoarseDriftMs = null,
+    int PlannedWindows = 0);
 
 // The sweep's account of itself: the winner, and the numbers its gates judged it by.
 public readonly record struct ShiftFit(
@@ -119,14 +121,14 @@ public partial class SyncVerifier
     {
         if (Starts(subtitlePath) is not { } starts)
         {
-            return Nothing(0);
+            return Nothing(0, 0);
         }
 
         var sample = await SampleAsync(ffmpegPath, videoPath, starts, cancellationToken)
             .ConfigureAwait(false);
 
         return sample is null
-            ? Nothing(0)
+            ? Nothing(0, 0)
             : await ScoreAsync(videoPath, sample, starts, cancellationToken).ConfigureAwait(false);
     }
 
@@ -290,7 +292,7 @@ public partial class SyncVerifier
     {
         if (starts.Count < MinimumCues)
         {
-            return Nothing(sample.Windows);
+            return Nothing(sample.Windows, sample.Plan.Count);
         }
 
         var whole = Fit(sample.Onsets, sample.Plan, starts, RivalRatio);
@@ -312,12 +314,13 @@ public partial class SyncVerifier
                 halves,
                 whole.Hits,
                 whole.Floor,
-                whole.Onsets);
+                whole.Onsets,
+                PlannedWindows: sample.Plan.Count);
         }
 
         if (whole.Shift is not { } best)
         {
-            return Nothing(sample.Windows, whole);
+            return Nothing(sample.Windows, sample.Plan.Count, whole);
         }
 
         var verdict = IsAligned(best) ? SyncVerdict.Aligned : SyncVerdict.Misaligned;
@@ -337,7 +340,8 @@ public partial class SyncVerifier
             whole.Hits,
             whole.Floor,
             whole.Onsets,
-            coarse);
+            coarse,
+            sample.Plan.Count);
     }
 
     // ! A rate error hides from a single shift: right at the start, minutes out at the end.
@@ -386,7 +390,7 @@ public partial class SyncVerifier
 
     // ! Carries the numbers the sweep measured. Reporting a flat zero here is what left the field
     //   logs unable to say which gate refused a title.
-    private static VerificationResult Nothing(int windows, ShiftFit fit = default)
+    private static VerificationResult Nothing(int windows, int planned, ShiftFit fit = default)
         => new(
             SyncVerdict.Inconclusive,
             null,
@@ -395,7 +399,9 @@ public partial class SyncVerifier
             fit.Strength,
             fit.Hits,
             fit.Floor,
-            fit.Onsets);
+            fit.Onsets,
+            null,
+            planned);
 
     public readonly record struct Window(long StartMs, long LengthMs);
 

@@ -89,7 +89,7 @@ public static class SyncDecisionMaker
             {
                 // ! Two reasons, not one. A title too short to plan six windows can never be
                 //   measured; one that planned them and reached no fit is a different refusal.
-                var tooShort = verdict.Windows < SyncVerifier.DriftWindows;
+                var tooShort = verdict.PlannedWindows < SyncVerifier.DriftWindows;
 
                 return new SyncDecision(
                     SyncDecisionKind.UnmeasuredStretch,

@@ -162,7 +162,7 @@ public class AdaptiveConcurrency
         _level = Math.Max(level - SettleBackOff, Math.Min(level, 2));
 
         _logger.LogInformation(
-            "Concurrency settled at {Level} concurrent syncs, one below the {Peak} the climb found",
+            "Concurrency settled at {Level} concurrent syncs; the climb found {Peak}",
             _level,
             _peak);
     }

@@ -136,7 +136,7 @@ void Report(
 {
     var sample = new AudioSample(onsets, plan, plan.Count);
     var result = onsets.Count == 0
-        ? new VerificationResult(SyncVerdict.Inconclusive, null, null, plan.Count, 0)
+        ? new VerificationResult(SyncVerdict.Inconclusive, null, null, plan.Count, 0, PlannedWindows: plan.Count)
         : SyncVerifier.Score(sample, starts);
 
     Console.WriteLine(
