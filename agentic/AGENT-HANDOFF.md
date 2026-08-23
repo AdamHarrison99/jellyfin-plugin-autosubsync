@@ -96,6 +96,7 @@ Target **Jellyfin 10.11.x on net9.0**. Jellyfin 12 unreleased → ¬bump to its 
 | `payloadcheck/` | A bad payload archive is refused: wrong hash, traversal entry, missing binary |
 | `storecheck/` | The v1 → staged `records.json` migration, against a fixture. Also `SyncOutcome` — how the status panel groups a stored outcome, incl. ! that a **stale `Verify` stage cannot outvote `RefusedByAudio`** — and that a reopen clears everything describing the old run |
 | `namingcheck/` | Same-language tracks get distinct sidecar names; single-track names never change. Also the slot rule that skips a bitmap when readable text serves it — ! incl. the forced and hearing-impaired cases, ∵ a language-wide rule drops signs and songs |
+| `markercheck/` | The marker rule end to end: created files carry it (download, extraction, side-by-side), an in-place retime keeps its indexed name unmarked, a scanned file is never renamed, deduplication neither adds nor strips it. ! It guards a **maintainer-stated** invariant, ¬an inferred one — a finding that some path "should" also be marked is wrong until the rule itself changes |
 | `subcheck/` | Cue detection per format + SDH thresholds, incl. cases that must **¬**trip |
 | `placecheck/` | Placement never overwrites an OCR'd source; a stripped track loses its `sdh` token |
 | `acquirecheck/` | The download feature w/out a network: whitelist, ask order, gap test, filters, budget, fall-through, retirement, ledger. Indexed in **`CLAUDE.md`** |
