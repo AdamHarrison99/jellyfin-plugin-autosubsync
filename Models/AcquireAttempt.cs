@@ -19,8 +19,11 @@ public enum AcquireAttemptOutcome
     // The bytes turned out to carry hearing-impaired annotations.
     HearingImpaired = 3,
 
-    // The fetch, the engine, or the placement did not complete.
-    Failed = 4
+    // Legacy only: a fetch the provider refused was recorded here too.
+    Failed = 4,
+
+    // The bytes arrived and nothing could be made of them.
+    Unusable = 5
 }
 
 // One candidate this target fetched and judged. A download was spent on every one of these.

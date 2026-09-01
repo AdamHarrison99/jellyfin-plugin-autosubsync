@@ -75,9 +75,16 @@ Check("an in-place retime keeps its name and gains no marker", () =>
     Expect(!SubtitleNaming.IsPluginOutput(result.OutputPath, Marker), "an in-place retime gained the marker");
 });
 
+// ! Deduplication is the only thing that renames, and it renames off CanonicalPath. A file the
+//   plugin has only seen must give it nothing to propose.
 Check("a subtitle that is only scanned is never renamed", () =>
 {
     var original = Write("Movie (2001).ita.srt", "untouched");
+
+    Expect(
+        SubtitleDeduplicator.CanonicalPath(original) is null,
+        "a rename was proposed for a file nothing had processed");
+
     var present = Directory.GetFiles(media, "*.ita.*");
 
     Expect(present.Length == 1, present.Length + " files where one was written");
@@ -102,6 +109,22 @@ Check("deduplicating a plugin keeper preserves the marker", () =>
         Path.GetFileName(canonical) == "Movie (2001).eng.autosubsync.srt",
         "became " + Path.GetFileName(canonical));
     Expect(SubtitleNaming.IsPluginOutput(canonical, Marker), "deduplication stripped the marker");
+});
+
+// ! The V1 guard. A digit marker is legal, and the tail-stripping rename would take it off,
+//   hiding the file from discovery and from rollback.
+Check("a digit marker survives the rename that would strip it", () =>
+{
+    var path = Path.Combine(media, "Movie (2001).eng.7.srt");
+    var canonical = SubtitleDeduplicator.CanonicalPath(path);
+
+    Expect(canonical is not null, "no canonical name for a numeric tail");
+    Expect(
+        !SubtitleDeduplicator.MarkerSurvives(path, canonical!, "7"),
+        "the rename was allowed to take the marker off");
+    Expect(
+        SubtitleDeduplicator.MarkerSurvives(path, canonical!, Marker),
+        "an ordinary marker blocked a rename it survives");
 });
 
 Check("an unusable marker falls back to autosubsync", () =>
@@ -211,7 +234,7 @@ void TryCleanup()
     {
         Directory.Delete(sandbox, recursive: true);
     }
-    catch (IOException)
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     {
         Console.Error.WriteLine("  note  left " + sandbox + " behind");
     }

@@ -22,6 +22,8 @@
 // Mutation: read the exception type name alone -> a 429 in the message hammers a refusing provider.
 // Mutation: ledger an undelivered fetch  -> the best candidate is retired without ever being seen.
 // Mutation: let a Failed row retire a candidate -> a refused request blacklists it for good.
+// Mutation: ledger a delivered dud as Failed -> the allowance buys it again every window.
+// Mutation: drop the denied-write guard -> a full scratch disk parks every provider.
 
 using System.Net.Http;
 using Jellyfin.Plugin.AutoSubSync.Configuration;
@@ -1005,6 +1007,14 @@ void Retirement()
             : "a refused credential named only in the message was missed";
     });
 
+    // ! The type name carries the token the credentials arm matches, and the fetch try-block
+    //   covers the scratch write. The provider had nothing to do with it.
+    Check("a denied file write is not a provider refusing credentials", () =>
+        ProviderRetirement.RetirementReason(
+            new UnauthorizedAccessException("Access to the path is denied.")) is null
+            ? null
+            : "a local permissions failure retired the provider for the whole sweep");
+
     // ! The message is free text, so a token that is merely absent must stay absent.
     Check("an ordinary message is not a wall", () =>
         ProviderRetirement.RetirementReason(
@@ -1331,7 +1341,7 @@ void Retirement()
         return run.Outcome.Result == AcquireResult.Exhausted ? null : $"ended {run.Outcome.Result}";
     });
 
-    Check("the wall is read off the exception type, whatever the provider threw", () =>
+    Check("a wall named by the exception type is read through the wrapper around it", () =>
     {
         if (ProviderRetirement.RetirementReason(new InvalidOperationException("nothing to see")) is not null)
         {
@@ -1434,9 +1444,33 @@ void Ledger()
             return $"charged {run.Outcome.Fetches} downloads for a file the provider delivered";
         }
 
-        return run.Record.AcquireAttempts.Count == 1
+        if (run.Record.AcquireAttempts.Count != 1)
+        {
+            return $"recorded {run.Record.AcquireAttempts.Count} attempts for a spent download";
+        }
+
+        return run.Record.AcquireAttempts[0].Outcome == AcquireAttemptOutcome.Unusable
             ? null
-            : $"recorded {run.Record.AcquireAttempts.Count} attempts for a spent download";
+            : $"ledgered a delivered file as {run.Record.AcquireAttempts[0].Outcome}";
+    });
+
+    // ! The other half of the healing. A row for bytes that arrived still retires its offer,
+    //   or the allowance buys the same unreadable file on every window.
+    Check("a candidate that arrived and could not be used is not bought again", () =>
+    {
+        var record = NewRecord();
+        record.AcquireAttempts.Add(new AcquireAttempt
+        {
+            SubtitleId = "a",
+            ProviderName = "Open Subtitles",
+            Outcome = AcquireAttemptOutcome.Unusable
+        });
+
+        var run = Run(Config(), [Offer("a")], _ => CandidateVerdict.Kept, record: record);
+
+        return run.Outcome.Result == AcquireResult.NothingNew
+            ? null
+            : $"ended {run.Outcome.Result} on a download the item had already paid for";
     });
 
     // ! A Failed row says the bytes did not work, ¬that the candidate was judged. Rows written

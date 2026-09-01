@@ -114,9 +114,15 @@ public class ProviderRetirement
         return null;
     }
 
-    // ! The type name stays ordinal; a message is free text and its casing is the provider's.
+    // ! A denied write is the plugin's own scratch directory, not the provider's account.
     private static bool Names(Exception error, string first, string second)
     {
+        if (error is UnauthorizedAccessException)
+        {
+            return false;
+        }
+
+        // ! The type name stays ordinal; a message is free text and its casing is the provider's.
         var name = error.GetType().Name;
 
         return name.Contains(first, StringComparison.Ordinal)

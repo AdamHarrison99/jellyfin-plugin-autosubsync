@@ -194,7 +194,7 @@ public class SubtitleAcquirer
                     //   one was never seen, so a row here retires an offer the target never had.
                     if (fetched.Downloaded)
                     {
-                        Ledger(record, offer.Info, provider, AcquireAttemptOutcome.Failed);
+                        Ledger(record, offer.Info, provider, AcquireAttemptOutcome.Unusable);
                     }
 
                     continue;
@@ -527,8 +527,8 @@ public class SubtitleAcquirer
         return false;
     }
 
-    // ! The provider-scoped id, which a re-upload changes. A judged row retires that offer; a
-    //   Failed one delivered nothing, so the candidate is still worth asking for.
+    // ! The provider-scoped id, which a re-upload changes. Only a legacy Failed row is ignored,
+    //   since it may name a request the provider refused and never paid for.
     private static bool Tried(RemoteSubtitleInfo info, SyncRecord record)
         => record.AcquireAttempts.Exists(
             attempt => attempt.Outcome != AcquireAttemptOutcome.Failed
@@ -560,6 +560,6 @@ public class SubtitleAcquirer
             CandidateVerdict.Kept => AcquireAttemptOutcome.Kept,
             CandidateVerdict.Misaligned => AcquireAttemptOutcome.Misaligned,
             CandidateVerdict.Inconclusive => AcquireAttemptOutcome.Inconclusive,
-            _ => AcquireAttemptOutcome.Failed
+            _ => AcquireAttemptOutcome.Unusable
         };
 }

@@ -275,9 +275,7 @@ public class SubtitleDeduplicator
             return;
         }
 
-        // ! A digit marker is legal. Renaming past it hides the file from discovery and rollback.
-        if (SubtitleNaming.IsPluginOutput(keeper.Path, config.MarkerSuffix)
-            && !SubtitleNaming.IsPluginOutput(canonical, config.MarkerSuffix))
+        if (!MarkerSurvives(keeper.Path, canonical, config.MarkerSuffix))
         {
             return;
         }
@@ -305,6 +303,11 @@ public class SubtitleDeduplicator
         //   save is still required or rollback loses where to put the backup.
         Save(keeper.Record);
     }
+
+    // ! A digit marker is legal. Renaming past it hides the file from discovery and rollback.
+    internal static bool MarkerSurvives(string path, string canonical, string markerSuffix)
+        => !SubtitleNaming.IsPluginOutput(path, markerSuffix)
+           || SubtitleNaming.IsPluginOutput(canonical, markerSuffix);
 
     // "movie.eng.0.srt" -> "movie.eng.srt". Two digits at most, so a year is never taken for one.
     internal static string? CanonicalPath(string path)

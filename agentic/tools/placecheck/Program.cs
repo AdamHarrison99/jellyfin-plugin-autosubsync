@@ -209,7 +209,7 @@ void TryCleanup()
     {
         Directory.Delete(sandbox, recursive: true);
     }
-    catch (IOException)
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     {
         Console.Error.WriteLine($"  note  left {sandbox} behind");
     }

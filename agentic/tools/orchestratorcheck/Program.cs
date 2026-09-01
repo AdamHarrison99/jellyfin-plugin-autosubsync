@@ -17,6 +17,7 @@
 //   - BudgetSpent counting this run instead of the ledger  -> a set-aside row buys a fresh budget
 //   - BudgetSpent dropping its SetAside test               -> a kept download is never re-checked
 //   - Spent counting Failed attempts                       -> an item is charged for bytes that never came
+//   - Spent dropping Unusable attempts                     -> the same unreadable file is bought every window
 
 using System.Globalization;
 using Jellyfin.Plugin.AutoSubSync.Configuration;
@@ -612,6 +613,15 @@ void AcquireGates()
             DateTime.UtcNow)
             ? "a row that received no file was parked as though it had spent its budget"
             : null);
+
+    // ! The mirror of the case above. Bytes that arrived were paid for whatever came of them.
+    Check("an unusable download does count against the budget", () =>
+        SyncOrchestrator.BudgetSpent(
+            SetAside(3, outcome: AcquireAttemptOutcome.Unusable),
+            Config(),
+            DateTime.UtcNow)
+            ? null
+            : "a row that spent its budget on files nothing could read was asked to buy more");
 
     Check("raising the limit releases a parked row", () =>
         SyncOrchestrator.BudgetSpent(
