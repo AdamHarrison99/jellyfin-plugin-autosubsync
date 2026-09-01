@@ -19,7 +19,11 @@
 // Mutation: return CapReached on an all-SDH budget -> a skip is reported as an audio failure.
 // Mutation: drop the SDH-Removed guard   -> the one cleaned file on the list is the one refused.
 // Mutation: match HI case-insensitively  -> an episode titled "Hi Mom" is read as a marker.
+// Mutation: read the exception type name alone -> a 429 in the message hammers a refusing provider.
+// Mutation: ledger an undelivered fetch  -> the best candidate is retired without ever being seen.
+// Mutation: let a Failed row retire a candidate -> a refused request blacklists it for good.
 
+using System.Net.Http;
 using Jellyfin.Plugin.AutoSubSync.Configuration;
 using Jellyfin.Plugin.AutoSubSync.Models;
 using Jellyfin.Plugin.AutoSubSync.Services;
@@ -984,6 +988,52 @@ void Retirement()
             ? null
             : "a timeout retired the provider for the whole sweep");
 
+    // ! The shape the official OpenSubtitles plugin throws: the status is in the message and the
+    //   type is a plain HttpRequestException. Reading the name alone leaves it hammering a refusal.
+    Check("a status token carried in the message alone is a wall", () =>
+    {
+        if (ProviderRetirement.RetirementReason(
+            new HttpRequestException("Invalid response for file 5: TooManyRequests")) is null)
+        {
+            return "a 429 named only in the message was asked again for every item";
+        }
+
+        return ProviderRetirement.RetirementReason(
+            new HttpRequestException("Subtitle with Id 5 could not be downloaded: Unauthorized"))
+            is not null
+            ? null
+            : "a refused credential named only in the message was missed";
+    });
+
+    // ! The message is free text, so a token that is merely absent must stay absent.
+    Check("an ordinary message is not a wall", () =>
+        ProviderRetirement.RetirementReason(
+            new HttpRequestException("Response status code does not indicate success: 404 (Not Found)."))
+            is null
+            ? null
+            : "a not-found retired the provider for the whole sweep");
+
+    // ! End to end, ∵ the name-only read failed here and not in the classifier.
+    Check("a message-only wall stops the provider being asked again", () =>
+    {
+        var source = new StubSource(["Open Subtitles"]);
+        source.Results["Open Subtitles"] = [Offer("a1"), Offer("a2")];
+        source.FetchThrows["a1"] =
+            new HttpRequestException("Invalid response for file 1: TooManyRequests");
+
+        var retirement = new ProviderRetirement();
+        var run = RunWith(Config(), source, _ => CandidateVerdict.Kept, retirement);
+
+        if (retirement.ReasonFor("Open Subtitles") is null)
+        {
+            return "a refusing provider was left live for the rest of the sweep";
+        }
+
+        return run.Outcome.Fetches == 0
+            ? null
+            : $"charged {run.Outcome.Fetches} downloads to a request the provider refused";
+    });
+
     // ! Stop that provider, not the sweep. A spent allowance says nothing about the others.
     Check("a spent allowance retires one provider and the next still answers", () =>
     {
@@ -1349,6 +1399,65 @@ void Ledger()
             : "the rejected candidate was bought again";
     });
 
+    // ! The ledger retires an offer for good, so only a candidate the target actually received
+    //   may enter it. A refused request was never seen and must leave no trace.
+    Check("an undelivered candidate stays out of the ledger", () =>
+    {
+        var source = new StubSource(["Open Subtitles"]);
+        source.Results["Open Subtitles"] = [Offer("a")];
+        source.FetchThrows["a"] = new IOException("the connection dropped");
+
+        var run = RunWith(Config(), source, _ => CandidateVerdict.Kept, new ProviderRetirement());
+
+        if (run.Record.AcquireAttempts.Count != 0)
+        {
+            return $"recorded {run.Record.AcquireAttempts.Count} attempts for bytes that never arrived";
+        }
+
+        return run.Outcome.Fetches == 0
+            ? null
+            : $"charged {run.Outcome.Fetches} downloads for bytes that never arrived";
+    });
+
+    // ! The other side of the undelivered case: the bytes arrived and the allowance paid for
+    //   them, and only the container turned out unreadable. That download is spent.
+    Check("a delivered file no engine reads is still charged", () =>
+    {
+        var source = new StubSource(["Open Subtitles"]);
+        source.Results["Open Subtitles"] = [Offer("a")];
+        source.ResponseFormat = "sub";
+
+        var run = RunWith(Config(), source, _ => CandidateVerdict.Kept, new ProviderRetirement());
+
+        if (run.Outcome.Fetches != 1)
+        {
+            return $"charged {run.Outcome.Fetches} downloads for a file the provider delivered";
+        }
+
+        return run.Record.AcquireAttempts.Count == 1
+            ? null
+            : $"recorded {run.Record.AcquireAttempts.Count} attempts for a spent download";
+    });
+
+    // ! A Failed row says the bytes did not work, ¬that the candidate was judged. Rows written
+    //   before the undelivered case above existed are healed by this, ¬by a data repair.
+    Check("a Failed ledger row leaves the candidate worth asking for again", () =>
+    {
+        var record = NewRecord();
+        record.AcquireAttempts.Add(new AcquireAttempt
+        {
+            SubtitleId = "a",
+            ProviderName = "Open Subtitles",
+            Outcome = AcquireAttemptOutcome.Failed
+        });
+
+        var run = Run(Config(), [Offer("a")], _ => CandidateVerdict.Kept, record: record);
+
+        return run.Outcome.Result == AcquireResult.Kept
+            ? null
+            : $"ended {run.Outcome.Result} on a candidate no download was ever spent on";
+    });
+
     // ! A re-uploaded fix carries a new id, so it has never been tried.
     Check("a re-uploaded candidate under a new id is offered", () =>
     {
@@ -1609,6 +1718,9 @@ internal sealed class StubSource : ISubtitleSource
 
     public string Body { get; set; } = string.Empty;
 
+    // ! What the provider says it delivered, which the offer's own format need not match.
+    public string ResponseFormat { get; set; } = "srt";
+
     public IReadOnlyList<ProviderInfo>? Survey(PluginConfiguration config)
         => Providers.Select(p => new ProviderInfo(p, true, true)).ToList();
 
@@ -1642,7 +1754,7 @@ internal sealed class StubSource : ISubtitleSource
 
         return Task.FromResult<SubtitleResponse?>(new SubtitleResponse
         {
-            Format = "srt",
+            Format = ResponseFormat,
             Language = "eng",
             Stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(Body))
         });

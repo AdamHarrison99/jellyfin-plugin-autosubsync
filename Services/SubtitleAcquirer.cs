@@ -179,12 +179,24 @@ public class SubtitleAcquirer
                     continue;
                 }
 
-                tally.Fetches++;
+                // ! Only what the provider served. A refused request is not a download, and
+                //   charging it spends the budget on bytes that never arrived.
+                if (fetched.Downloaded)
+                {
+                    tally.Fetches++;
+                }
 
                 if (fetched.Path is not { } path)
                 {
                     tally.Failures++;
-                    Ledger(record, offer.Info, provider, AcquireAttemptOutcome.Failed);
+
+                    // ! The ledger is what stops a candidate being offered twice. An undelivered
+                    //   one was never seen, so a row here retires an offer the target never had.
+                    if (fetched.Downloaded)
+                    {
+                        Ledger(record, offer.Info, provider, AcquireAttemptOutcome.Failed);
+                    }
+
                     continue;
                 }
 
@@ -360,7 +372,9 @@ public class SubtitleAcquirer
         }
     }
 
-    private readonly record struct Fetched(string? Path, bool Retired);
+    // ! Downloaded says bytes arrived, not that they were usable. A refused request spends
+    //   nothing; a delivered file no engine reads is already paid for.
+    private readonly record struct Fetched(string? Path, bool Retired, bool Downloaded);
 
     private async Task<Fetched> FetchAsync(
         RemoteSubtitleInfo candidate,
@@ -374,7 +388,7 @@ public class SubtitleAcquirer
 
             if (response?.Stream is not { } stream)
             {
-                return new Fetched(null, false);
+                return new Fetched(null, false, false);
             }
 
             await using (stream.ConfigureAwait(false))
@@ -383,7 +397,7 @@ public class SubtitleAcquirer
 
                 if (extension is null || !SyncEngine.Supports(extension))
                 {
-                    return new Fetched(null, false);
+                    return new Fetched(null, false, true);
                 }
 
                 var path = allocateScratch(extension);
@@ -394,7 +408,7 @@ public class SubtitleAcquirer
                     await stream.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
                 }
 
-                return new Fetched(path, false);
+                return new Fetched(path, false, true);
             }
         }
         catch (OperationCanceledException)
@@ -410,7 +424,7 @@ public class SubtitleAcquirer
                 _logger.LogWarning(ex, "{Provider} could not deliver subtitle {Id}", provider, candidate.Id);
             }
 
-            return new Fetched(null, retired);
+            return new Fetched(null, retired, false);
         }
     }
 
@@ -513,11 +527,12 @@ public class SubtitleAcquirer
         return false;
     }
 
-    // ! The provider-scoped id, which a re-upload changes. A download already spent on this file
-    //   is never spent on it twice.
+    // ! The provider-scoped id, which a re-upload changes. A judged row retires that offer; a
+    //   Failed one delivered nothing, so the candidate is still worth asking for.
     private static bool Tried(RemoteSubtitleInfo info, SyncRecord record)
         => record.AcquireAttempts.Exists(
-            attempt => string.Equals(attempt.SubtitleId, info.Id, StringComparison.Ordinal));
+            attempt => attempt.Outcome != AcquireAttemptOutcome.Failed
+                       && string.Equals(attempt.SubtitleId, info.Id, StringComparison.Ordinal));
 
     private static string? Extension(string? format)
         => string.IsNullOrWhiteSpace(format) ? null : "." + format.Trim().TrimStart('.').ToLowerInvariant();

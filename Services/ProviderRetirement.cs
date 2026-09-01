@@ -88,20 +88,16 @@ public class ProviderRetirement
         }
     }
 
-    // ! Type names, walked through the whole chain. The provider plugins own these exceptions and
-    //   this repo cannot reference them.
+    // ! Type name and message, walked through the whole chain. A plain HttpRequestException
+    //   carries the status token in the message alone.
     public static string? RetirementReason(Exception error)
     {
-        var name = error.GetType().Name;
-
-        if (name.Contains("RateLimit", StringComparison.Ordinal)
-            || name.Contains("TooManyRequests", StringComparison.Ordinal))
+        if (Names(error, "RateLimit", "TooManyRequests"))
         {
             return "has spent its download allowance";
         }
 
-        if (name.Contains("Authentication", StringComparison.Ordinal)
-            || name.Contains("Unauthorized", StringComparison.Ordinal))
+        if (Names(error, "Authentication", "Unauthorized"))
         {
             return "refused the credentials it was given";
         }
@@ -116,6 +112,17 @@ public class ProviderRetirement
         }
 
         return null;
+    }
+
+    // ! The type name stays ordinal; a message is free text and its casing is the provider's.
+    private static bool Names(Exception error, string first, string second)
+    {
+        var name = error.GetType().Name;
+
+        return name.Contains(first, StringComparison.Ordinal)
+               || name.Contains(second, StringComparison.Ordinal)
+               || error.Message.Contains(first, StringComparison.OrdinalIgnoreCase)
+               || error.Message.Contains(second, StringComparison.OrdinalIgnoreCase);
     }
 
     private static IEnumerable<Exception> Causes(Exception error)

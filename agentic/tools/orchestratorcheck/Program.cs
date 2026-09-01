@@ -16,6 +16,7 @@
 //   - AcquiredOutputSurvives dropped from IsStillCurrent   -> the same file is bought every night
 //   - BudgetSpent counting this run instead of the ledger  -> a set-aside row buys a fresh budget
 //   - BudgetSpent dropping its SetAside test               -> a kept download is never re-checked
+//   - Spent counting Failed attempts                       -> an item is charged for bytes that never came
 
 using System.Globalization;
 using Jellyfin.Plugin.AutoSubSync.Configuration;
@@ -602,6 +603,16 @@ void AcquireGates()
             ? "a row with budget left was parked"
             : null);
 
+    // ! The budget counts downloads, and a Failed row received none. It must agree with the
+    //   acquirer's ledger test, which offers such a candidate again.
+    Check("a Failed attempt does not count against the budget", () =>
+        SyncOrchestrator.BudgetSpent(
+            SetAside(3, outcome: AcquireAttemptOutcome.Failed),
+            Config(),
+            DateTime.UtcNow)
+            ? "a row that received no file was parked as though it had spent its budget"
+            : null);
+
     Check("raising the limit releases a parked row", () =>
         SyncOrchestrator.BudgetSpent(
             SetAside(3),
@@ -835,7 +846,10 @@ static SyncRecord Searched(PluginConfiguration config, DateTime when) => new()
 };
 
 // A row the acquire path set aside, carrying the downloads it already paid for.
-static SyncRecord SetAside(int paid, DateTime? attemptedUtc = null)
+static SyncRecord SetAside(
+    int paid,
+    DateTime? attemptedUtc = null,
+    AcquireAttemptOutcome outcome = AcquireAttemptOutcome.HearingImpaired)
 {
     var record = new SyncRecord { Status = SyncStatus.SetAside };
 
@@ -845,7 +859,7 @@ static SyncRecord SetAside(int paid, DateTime? attemptedUtc = null)
         {
             SubtitleId = i.ToString(CultureInfo.InvariantCulture),
             AttemptedUtc = attemptedUtc ?? DateTime.UtcNow,
-            Outcome = AcquireAttemptOutcome.HearingImpaired
+            Outcome = outcome
         });
     }
 

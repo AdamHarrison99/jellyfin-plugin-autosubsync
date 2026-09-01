@@ -1359,7 +1359,11 @@ public class SyncOrchestrator
         }
 
         var since = utcNow - config.RetryDownloadsAfter();
-        return record.AcquireAttempts.Count(attempt => attempt.AttemptedUtc >= since);
+
+        // ! Matches what Tried lets through. A row the acquirer will offer again must not also
+        //   count against the budget, or the item is charged for a candidate it never received.
+        return record.AcquireAttempts.Count(
+            attempt => attempt.Outcome != AcquireAttemptOutcome.Failed && attempt.AttemptedUtc >= since);
     }
 
     // ! Where the providers answered in full and offered nothing usable. Zero days waits not at
