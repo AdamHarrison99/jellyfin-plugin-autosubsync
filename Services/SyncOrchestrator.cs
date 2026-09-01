@@ -625,7 +625,7 @@ public class SyncOrchestrator
                     record,
                     outcome.Message,
                     record.RejectedOffsetMs,
-                    outcome.RefusedByAudio ? SubtitleStageKind.Verify : SubtitleStageKind.Sync);
+                    ExhaustedStage(outcome.RefusedByAudio));
                 break;
 
             // ! The row already holds a verdict on every one of these files. Restating it as a
@@ -681,6 +681,11 @@ public class SyncOrchestrator
             _logger.LogError(ex, "Failed to record the acquire result for {Item}", record.ItemName);
         }
     }
+
+    // ! No sync ran. On the Sync stage the failure sits where no later run looks, and it
+    //   outlives an item the next scan downloads for.
+    internal static SubtitleStageKind ExhaustedStage(bool refusedByAudio)
+        => refusedByAudio ? SubtitleStageKind.Verify : SubtitleStageKind.Acquire;
 
     internal static StageOutcome StageFor(AcquireResult result)
         => result switch

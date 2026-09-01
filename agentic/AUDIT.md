@@ -4,8 +4,32 @@ Findings from pre-release audits, per the checklist in `CLAUDE.md`. Recorded so 
 
 > Key: `→` leads to / therefore · `∵` because · `¬` not · `!` trap · `w/` with · `≈` about.
 > Status: **[F]** fixed + shipped · **[O]** open · **[A]** accepted, deliberate · **[R]** measured and rejected.
-> Finding IDs are `<letter><n>`, one letter per pass, and a letter is never reused — `H1` means one thing forever. **Used: A B C D E F G H J K L M N P Q R S T U V W X Y Z AA AB AC AD AE AF AG AH AJ AK. Take the next pass's from `AL`.** ! `I` and `O` are held back ∵ `I1`/`O1` read as `11`/`01`; when the pool runs out, go to `AA`, ¬to those.
+> Finding IDs are `<letter><n>`, one letter per pass, and a letter is never reused — `H1` means one thing forever. **Used: A B C D E F G H J K L M N P Q R S T U V W X Y Z AA AB AC AD AE AF AG AH AJ AK AL. Take the next pass's from `AM`.** ! `I` and `O` are held back ∵ `I1`/`O1` read as `11`/`01`; when the pool runs out, go to `AA`, ¬to those.
 > Newest first. ! Passes before the fifteenth are collapsed to one line per finding — the code and `ARCHITECTURE.md` carry what shipped. What survives here is *why* something is the way it is, and what must ¬be re-flagged.
+
+---
+
+## 2026-09-01 (fiftieth pass) — a failure filed under a stage that never ran
+
+Scope: **the full eleven-item checklist over the uncommitted delta** on top of 1.6.4.0 — the stage an exhausted acquire is filed on, and the reconciler rule that clears one a later success has superseded. Driven by a field reading of the record store, ¬by a code read: the stage table showed `Sync — Failed 1` while the **Failed card read 0**, and the retry button would not clear it.
+
+**What the store said.** One row, `acq:eng`, status **Synced** — a subtitle downloaded, the audio check confirmed it, 340 ms applied, output placed, updated the same morning. Its stages: `Acquire Succeeded` · `Verify Succeeded` · `Transform Skipped` · **`Sync Failed`, stamped six days earlier**, carrying the pre-1.6.3.0 wording of the download-failure message. The row's own work had concluded successfully and the table still reported a failure for it.
+
+| # | Where | Defect | Sev | Status |
+| --- | --- | --- | --- | --- |
+| AL1 | `SyncOrchestrator` acquire switch, `Exhausted` arm | An acquire that came away w/ nothing was filed on the **`Sync`** stage — `SafeUpsert`'s default kind — for a target no sync ever ran for. The run that later downloads one stamps `Acquire` and `Verify` and never revisits `Sync`, and `RecordStage` upserts by kind → **nothing can ever correct it**. A status-panel-invariant defect: a count no run would produce again | Med | **[F]** |
+| AL2 | same arm, w/ `StampAcquire` | `StampAcquire` runs after the switch and stamps `Acquire` w/ `StageFor(Exhausted)` = `Failed`, so the **same failure was counted twice** — once in the `Acquire` column and once in `Sync`. Invisible while the `Sync` stamp was believed to be the only one | Low | **[F]** |
+| AL3 | `RecordReconciler.Reconcile` | Nothing reconciled the **stage table** against a row's own outcome. `Reconcile` settles staleness and drops rows, and returns early for a healthy offered row → a superseded failure survives every scan, and `ReopenFailed` cannot reach it ∵ the row's status is `Synced` | Med | **[F]** |
+
+**AL1 and AL3 are one defect from both ends** — a failure filed where no later run looks, and nothing that reads a row's outcome back against its stages. Fixing only the first leaves every row already carrying one; fixing only the second leaves the acquire path writing fresh ones. **Fixed:** `ExhaustedStage(refusedByAudio)` files an audio refusal on `Verify` and everything else on `Acquire`, the stage that actually ran; `DropSupersededStages` removes a `Failed` stage from a row whose status is `Synced`, and only then writes.
+
+! **Dropping the stage loses no history, ∵ the table never held any.** `RecordStage` upserts by kind → it is the latest state per stage, ¬a log, and a row that syncs after failing has always had its `Sync` stage overwritten in place. The rule is the same overwrite reaching the one stage the successful path does not name. ¬re-flag as history loss.
+
+! **The Acquire column will read higher and `Sync` lower after this ships, w/out anything having got worse.** The failure moves to the column that ran; the exemption in the stage table (`Verify` and `Acquire` skip a row carrying an audio refusal) still leaves a genuine download failure counted, which is correct — it *is* an acquire failure. Reading the move as a regression is the mistake to avoid.
+
+**Mutation results**, each failing **only** its own case: `ExhaustedStage` filing on `Sync` → *an exhausted acquire is filed on the stage that ran* · `DropSupersededStages => false` → *a stage left failed on a synced row is dropped* · dropping the `Synced` test → *a failed row keeps the stage that says so*, which is what stops the rule reaching a row that really failed · removing **every** stage rather than the failed ones → the same case on its second assertion **and** the pre-existing *Reconcile leaves a retired row alone*, whose removal stage the rule must not touch.
+
+**Verified clean over the delta** — ① security (no endpoint, spawn, deserialization or client-supplied path; `ExhaustedStage` is a pure enum map and `DropSupersededStages` mutates only the record handed to it) · ② efficiency (a status compare short-circuits every row that is not `Synced`; for one that is, a `RemoveAll` over at most six stages. ! **The write is gated on a removal actually happening**, so a scan over a settled store adds **no** store writes — an unconditional `Upsert` here would rewrite the whole store on every item of every scan, which is B3) · ③ races (`SyncStore` hands out clones since B5, so mutate-then-`Upsert` is the pattern the rest of `Reconcile` already uses; both new methods are static and pure but for that one list) · ④ filesystem (no read, write or delete site added) · ⑤ endpoints (none) · ⑥ process spawning (untouched) · ⑦ write scoping (nothing reaches a library path) · ⑧ dry run (the store is the plugin's own and is written during a dry run by design — B15; no media write and no network call added) · ⑨ rollback (**checked, ¬assumed**: `RollbackService` reads `Provenance`, `OutputPath`, `BackupPath`, `RenamedFromPath` and `AcquireAttempts`, and **no stage at all** → a dropped stage strands nothing and `rollbackcheck` passes) · ⑩ comments (linter clean, then the six added lines read by hand) · ⑪ personal data (no path, title or quotation added; the harness cases use `stalecheck`'s existing synthetic helpers. The field store was read from the share into the scratchpad and nothing was written to the server).
 
 ---
 

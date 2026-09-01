@@ -36,6 +36,13 @@ public class RecordReconciler
 
         foreach (var record in _store.GetByItemId(itemId))
         {
+            // ! A row that ended Synced cannot also have failed. Only a stage the successful
+            //   run never revisits survives, and nothing else takes it off the table.
+            if (DropSupersededStages(record))
+            {
+                _store.Upsert(record);
+            }
+
             var offered = keys.Contains(record.TargetKey)
                 || (record.OutputPath is not null && paths.Contains(record.OutputPath))
                 || Downloaded(record);
@@ -83,6 +90,11 @@ public class RecordReconciler
 
         Drop(drop);
     }
+
+    // True when a stage was dropped. The row's own outcome is what the table must agree with.
+    private static bool DropSupersededStages(SyncRecord record)
+        => record.Status == SyncStatus.Synced
+           && record.Stages.RemoveAll(stage => stage.Outcome == StageOutcome.Failed) > 0;
 
     // ! A download stops being offered the moment its own file fills the language it bought.
     //   The row names a subtitle that is in the library, so the offer cannot decide it.

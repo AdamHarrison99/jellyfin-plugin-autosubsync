@@ -1,5 +1,8 @@
 // Does the status panel stop counting what the library no longer has, without stranding a backup?
 //
+// Mutation: stop Reconcile dropping a superseded failure. The stage table then reports a failed
+// sync for an item that has since been downloaded for, and no run would produce that count again.
+//
 // Mutation: let Reconcile drop every unoffered record. The vault cases then lose the only pointer
 // to their backup and rollback can never restore those files.
 //
@@ -129,6 +132,51 @@ Check("an offered target is left alone", () =>
     }
 
     return after.Stale ? "it was marked stale" : null;
+});
+
+// ! An acquire that came away with nothing was filed on the Sync stage, which the run that
+//   later succeeds never revisits. Nothing but this takes it off the table.
+Check("a stage left failed on a synced row is dropped", () =>
+{
+    var (reconciler, store, _) = Build();
+    var record = Record("acq:eng", SyncStatus.Synced);
+    record.RecordStage(SubtitleStageKind.Sync, StageOutcome.Failed);
+    record.RecordStage(SubtitleStageKind.Verify, StageOutcome.Succeeded);
+    store.Upsert(record);
+
+    reconciler.Reconcile(itemId, [Target("acq:eng")]);
+
+    var after = store.GetById(record.Id);
+    if (after is null)
+    {
+        return "the record was removed";
+    }
+
+    if (after.Stages.Exists(s => s.Outcome == StageOutcome.Failed))
+    {
+        return "a superseded failure is still on the stage table";
+    }
+
+    return after.Stages.Exists(s => s.Kind == SubtitleStageKind.Verify)
+        ? null
+        : "the successful stage was dropped with it";
+});
+
+// ! Only where the row's own outcome contradicts it. A row that failed still describes work.
+Check("a failed row keeps the stage that says so", () =>
+{
+    var (reconciler, store, _) = Build();
+    var record = Record("ext:movie.eng.srt", SyncStatus.Failed);
+    record.RecordStage(SubtitleStageKind.Sync, StageOutcome.Failed);
+    store.Upsert(record);
+
+    reconciler.Reconcile(itemId, [Target("ext:movie.eng.srt")]);
+
+    var after = store.GetById(record.Id);
+
+    return after is not null && after.Stages.Exists(s => s.Outcome == StageOutcome.Failed)
+        ? null
+        : "a failure was taken off a row that really failed";
 });
 
 Check("a failed row for a target that is gone is removed", () =>

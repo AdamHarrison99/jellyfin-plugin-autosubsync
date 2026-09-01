@@ -18,6 +18,7 @@
 //   - BudgetSpent dropping its SetAside test               -> a kept download is never re-checked
 //   - Spent counting Failed attempts                       -> an item is charged for bytes that never came
 //   - Spent dropping Unusable attempts                     -> the same unreadable file is bought every window
+//   - ExhaustedStage filing on Sync                        -> a failed sync is reported for an item never synced
 
 using System.Globalization;
 using Jellyfin.Plugin.AutoSubSync.Configuration;
@@ -613,6 +614,20 @@ void AcquireGates()
             DateTime.UtcNow)
             ? "a row that received no file was parked as though it had spent its budget"
             : null);
+
+    // ! An acquire that came away with nothing never ran a sync, and the Sync stage is the one
+    //   the run that later succeeds never revisits.
+    Check("an exhausted acquire is filed on the stage that ran", () =>
+    {
+        if (SyncOrchestrator.ExhaustedStage(false) != SubtitleStageKind.Acquire)
+        {
+            return "a download that came away with nothing was filed as a sync failure";
+        }
+
+        return SyncOrchestrator.ExhaustedStage(true) == SubtitleStageKind.Verify
+            ? null
+            : "an audio refusal stopped being filed on the check that made it";
+    });
 
     // ! The mirror of the case above. Bytes that arrived were paid for whatever came of them.
     Check("an unusable download does count against the budget", () =>
