@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.6.5.0",
+        "changelog": "- Waits for a video that is still downloading instead of syncing against a file that has not finished arriving\n- Recognises a download preallocated at its full size, where the start and the end are already in place but the middle is still empty\n- Recognises a download that stalled part way, by checking the video carries the runtime it claims\n- Keeps the per-sync timeout in force when the stored value is out of range, so a stuck tool is always cut off",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/AdamHarrison99/jellyfin-plugin-autosubsync/releases/download/v1.6.5.0/autosubsync-v1.6.5.0.zip",
+        "checksum": "89e3f8e623f8a8ece2e61943bcba8ea8",
+        "timestamp": "2026-09-07T14:56:58Z"
+      },
+      {
         "version": "1.6.4.0",
         "changelog": "- Downloads a provider refused no longer count against an item's limit, and items parked after a burst of refusals are picked up and tried again\n- A provider that reports its download allowance spent is recognised however it says so, so a scan stops asking it instead of spending requests on refusals\n- A subtitle that arrived but could not be read is still never downloaded twice",
         "targetAbi": "10.11.0.0",
