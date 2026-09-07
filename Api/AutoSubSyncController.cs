@@ -159,6 +159,9 @@ public class AutoSubSyncController : ControllerBase
         return open > 0 ? line[..open].TrimEnd() + line[(close + 1)..] : line;
     }
 
+    // ! Clears every sentence the plugin writes. Lower and a reason renders cut off on the panel.
+    private const int SummaryLimit = 200;
+
     // ! An engine failure arrives as a whole stderr dump. The varying parts are file positions.
     private static string Summarize(string message)
     {
@@ -167,9 +170,9 @@ public class AutoSubSyncController : ControllerBase
             .Select(part => part.Trim())
             .LastOrDefault(part => part.Length > 0) ?? message));
 
-        if (line.Length > 120)
+        if (line.Length > SummaryLimit)
         {
-            line = line[..120] + "…";
+            line = line[..SummaryLimit] + "…";
         }
 
         var builder = new System.Text.StringBuilder(line.Length);
