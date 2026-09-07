@@ -47,6 +47,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<TargetLocks>();
         serviceCollection.AddSingleton<ProviderRetirement>();
         serviceCollection.AddSingleton<SubtitleAcquirer>();
+        serviceCollection.AddSingleton<MediaTailProbe>();
         serviceCollection.AddSingleton<SyncVerifier>();
         serviceCollection.AddSingleton<SyncOrchestrator>();
         serviceCollection.AddSingleton<SubtitleDeduplicator>();

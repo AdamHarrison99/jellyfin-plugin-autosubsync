@@ -186,10 +186,7 @@ public class AssyCliRunner : IAssyCliRunner
         process.BeginErrorReadLine();
 
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        if (config.PerSyncTimeoutMinutes > 0)
-        {
-            timeoutCts.CancelAfter(TimeSpan.FromMinutes(config.PerSyncTimeoutMinutes));
-        }
+        timeoutCts.CancelAfter(config.EffectiveSyncTimeout);
 
         try
         {

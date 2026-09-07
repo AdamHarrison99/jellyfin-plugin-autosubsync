@@ -19,6 +19,8 @@
 //   - Spent counting Failed attempts                       -> an item is charged for bytes that never came
 //   - Spent dropping Unusable attempts                     -> the same unreadable file is bought every window
 //   - ExhaustedStage filing on Sync                        -> a failed sync is reported for an item never synced
+//   - FingerprintMatches dropping the interior half       -> a sync taken from a hollow file sticks
+//   - InteriorUnchanged reading a null middle hash as changed -> every row written before it re-syncs
 
 using System.Globalization;
 using Jellyfin.Plugin.AutoSubSync.Configuration;
@@ -116,6 +118,57 @@ void Run()
         return SyncOrchestrator.IsStillCurrent(record, target, target.SubtitlePath, Config())
             ? null
             : "a untouched synced row was reopened";
+    });
+
+    // ! A preallocated download leaves size, head and tail final while the middle is still zeros.
+    //   The partial hash cannot separate the two states and only the interior digest does.
+    Check("a row synced from a hollow file is reopened once its middle arrives", () =>
+    {
+        var (record, target) = Preallocated();
+        var before = SyncOrchestrator.IsStillCurrent(record, target, target.SubtitlePath, Config());
+
+        FillMiddle(target.VideoPath);
+        var after = SyncOrchestrator.IsStillCurrent(record, target, target.SubtitlePath, Config());
+
+        if (!before)
+        {
+            return "the row did not close over the hollow file in the first place";
+        }
+
+        return after ? "the completed download never reopened the row" : null;
+    });
+
+    Check("a row whose video is untouched is not reopened by the interior", () =>
+    {
+        var (record, target) = Preallocated();
+
+        return SyncOrchestrator.IsStillCurrent(record, target, target.SubtitlePath, Config())
+            ? null
+            : "an untouched video reopened the row";
+    });
+
+    // ! A row written before the interior digest existed carries none. Reading that as a change
+    //   re-syncs every row in an upgraded store.
+    Check("a row carrying no interior digest is left alone", () =>
+    {
+        var (record, target) = Preallocated();
+        record.VideoMiddleHash = null;
+        record.VideoLastWriteUtc = default;
+        FillMiddle(target.VideoPath);
+
+        return SyncOrchestrator.IsStillCurrent(record, target, target.SubtitlePath, Config())
+            ? null
+            : "an upgraded row re-synced on a digest it never stored";
+    });
+
+    Check("a touched video whose interior is unchanged is not reopened", () =>
+    {
+        var (record, target) = Preallocated();
+        File.SetLastWriteTimeUtc(target.VideoPath, DateTime.UtcNow.AddHours(-1));
+
+        return SyncOrchestrator.IsStillCurrent(record, target, target.SubtitlePath, Config())
+            ? null
+            : "a write time alone reopened a row whose bytes had not changed";
     });
 
     // ! The U2 case. The already-aligned exit leaves AppliedOffsetMs holding a successful sync's
@@ -965,6 +1018,90 @@ static SyncRecord SetAside(
     };
 
     return (record, target);
+}
+
+// A video large enough to sample, with real head and tail bytes and a middle still full of zeros.
+(SyncRecord Record, SubtitleTarget Target) Preallocated()
+{
+    var id = Guid.NewGuid().ToString("N");
+    var video = Path.Combine(root, id + ".mkv");
+    var subtitle = Path.Combine(root, id + ".srt");
+    var length = 10L * 1024 * 1024;
+    var edge = InteriorProbe.ChunkSize;
+
+    using (var stream = new FileStream(video, FileMode.Create, FileAccess.Write))
+    {
+        stream.SetLength(length);
+        Paint(stream, 0, edge);
+        Paint(stream, length - edge, edge);
+    }
+
+    File.SetLastWriteTimeUtc(video, DateTime.UtcNow.AddHours(-3));
+    File.WriteAllText(subtitle, "1\r\n00:00:01,000 --> 00:00:03,000\r\nthe plugin's own output\r\n");
+
+    var target = new SubtitleTarget
+    {
+        ItemId = Guid.NewGuid(),
+        ItemName = "Test Item",
+        VideoPath = video,
+        SubtitlePath = subtitle,
+        Origin = SubtitleOrigin.External,
+        Key = "sub.srt"
+    };
+
+    var record = new SyncRecord
+    {
+        Id = Guid.NewGuid(),
+        ItemId = target.ItemId,
+        ItemName = target.ItemName,
+        TargetKey = target.Key,
+        Status = SyncStatus.Synced,
+        Provenance = SubtitleProvenance.Retimed,
+        OutputPath = subtitle,
+        BackupPath = Path.Combine(root, id + ".backup.srt"),
+        AppliedOffsetMs = 400,
+        SettingsStamp = Config().OutcomeStamp(),
+        VideoPartialHash = FileFingerprint.TryComputePartial(video),
+        VideoLastWriteUtc = new FileInfo(video).LastWriteTimeUtc,
+        VideoMiddleHash = InteriorProbe.TryRead(video)?.Digest,
+        SourceSha256 = FileFingerprint.TryComputeSource(subtitle, null)
+    };
+
+    return (record, target);
+}
+
+// ! The head and tail keep the bytes they had, so the partial hash is unchanged either side.
+static void FillMiddle(string video)
+{
+    var length = new FileInfo(video).Length;
+    var edge = InteriorProbe.ChunkSize;
+
+    using (var stream = new FileStream(video, FileMode.Open, FileAccess.Write))
+    {
+        Paint(stream, edge, length - (2L * edge));
+    }
+
+    File.SetLastWriteTimeUtc(video, DateTime.UtcNow.AddHours(-2));
+}
+
+static void Paint(FileStream stream, long offset, long count)
+{
+    var buffer = new byte[64 * 1024];
+    stream.Seek(offset, SeekOrigin.Begin);
+
+    for (long written = 0; written < count;)
+    {
+        var take = (int)Math.Min(buffer.Length, count - written);
+
+        for (var i = 0; i < take; i++)
+        {
+            // ! Never zero. A zero byte here is indistinguishable from an unwritten one.
+            buffer[i] = (byte)(((offset + written + i) % 251) + 1);
+        }
+
+        stream.Write(buffer, 0, take);
+        written += take;
+    }
 }
 
 static PluginConfiguration Config(bool confirm = true, bool conclusiveDownloads = true)

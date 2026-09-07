@@ -118,8 +118,21 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public int MaxConcurrentSyncs { get; set; } = AutoConcurrency;
 
+    public const int DefaultSyncTimeoutMinutes = 20;
+
+    public const int MinSyncTimeoutMinutes = 1;
+
+    public const int MaxSyncTimeoutMinutes = 240;
+
     // Hung-process guard, not a throttle.
-    public int PerSyncTimeoutMinutes { get; set; } = 20;
+    public int PerSyncTimeoutMinutes { get; set; } = DefaultSyncTimeoutMinutes;
+
+    // ! The guard has no off switch. A stored value outside the range reads as the default.
+    public TimeSpan EffectiveSyncTimeout
+        => TimeSpan.FromMinutes(
+            PerSyncTimeoutMinutes is >= MinSyncTimeoutMinutes and <= MaxSyncTimeoutMinutes
+                ? PerSyncTimeoutMinutes
+                : DefaultSyncTimeoutMinutes);
 
     // ---- Behavior ----
 
@@ -178,7 +191,8 @@ public class PluginConfiguration : BasePluginConfiguration
     public void Normalize()
     {
         MaxConcurrentSyncs = Math.Clamp(MaxConcurrentSyncs, AutoConcurrency, MaxConcurrency);
-        PerSyncTimeoutMinutes = Math.Clamp(PerSyncTimeoutMinutes, 1, 240);
+        PerSyncTimeoutMinutes = Math.Clamp(
+            PerSyncTimeoutMinutes, MinSyncTimeoutMinutes, MaxSyncTimeoutMinutes);
 
         // ! Floor of zero, which reads as unlimited.
         MaxDownloadsPerItem = Math.Max(MaxDownloadsPerItem, 0);

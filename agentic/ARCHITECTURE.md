@@ -207,6 +207,8 @@ The child runs w/ an **allowlisted environment**, ¬the server's. `ProcessStartI
 
 Timeout uses a linked `CancellationTokenSource`; the two cases it merges are handled differently, both killing the process tree first. A **timeout** is an engine failure → exit 1, an ordinary failed attempt. An **external cancellation** rethrows.
 
+! **The deadline has no off position.** `PerSyncTimeoutMinutes` is a hung-process guard, and every one of the four spawn sites — `AssyCliRunner`, `SeConvRunner`, `SyncVerifier`, `FfmpegProcess` — calls `CancelAfter(config.EffectiveSyncTimeout)` unconditionally. `EffectiveSyncTimeout` folds anything outside `[MinSyncTimeoutMinutes, MaxSyncTimeoutMinutes]` back to `DefaultSyncTimeoutMinutes`, and `Normalize` clamps w/ the same three constants. The setting appears on **no config page**, so the only way to hold a value outside that range is a hand-edited or pre-clamp `config.xml` — and `Normalize` runs from `UpdateConfiguration`, which is **save, ¬load**, so nothing corrects such a file on the way in. Each site previously read `> 0` and treated a stored `0` as *unlimited*, disabling the guard everywhere at once → AM6.
+
 ! The rethrow is what makes cancelling the scheduled task actually stop it. Returning a result instead — which this did until it was measured — converts the cancellation into a failed attempt and every layer above carries on: `RunEngineAsync` reports failure, `ProcessAsync` returns a record, `FullLibrarySyncTask` takes the next target. Each starts another child process that is immediately killed, and each failed attempt counts against the record → a cancelled run can push a subtitle toward being permanently skipped. `SeConvRunner` and `FfmpegProcess` always had the rethrow; `AssyCliRunner` was the one that didn't.
 
 `SyncOrchestrator.ProcessAsync` records the cancellation on the record then rethrows for the same reason. `FullLibrarySyncTask` catches it only to flush the store — the subtitles already written are on disk and the records are the only thing stopping the next run redoing that work — and rethrows so Jellyfin marks the task cancelled rather than completed. `LibraryEventHandler` swallows it, ∵ there the token is the server shutting down.
@@ -291,6 +293,22 @@ Two strategies for two jobs:
 
 - `TryComputeFull` — full SHA-256, for subtitle files. Tens of KB; free.
 - `TryComputePartial` — `size + first 64KB + last 64KB`, for media. A full read of a 40 GB remux on every sweep would cost more than the sync it exists to avoid. Survives a move or rename while still catching a genuine content change. Borrowed from upstream's own `processed_items_manager.py`.
+
+### `InteriorProbe`
+
+Samples the span `TryComputePartial` leaves unread: **24 points of 64 KB**, evenly spaced between the head and tail chunks, digested together and counted for chunks that are entirely zero. The head and tail chunks are read in the same pass and counted the same way, but are **¬** digested.
+
+It exists for one shape the partial hash structurally cannot see. **A downloader that preallocates the full length and fetches the first and last pieces first** — the common torrent-client behaviour — produces a file whose size, first 64 KB and last 64 KB are all final while the middle is still zeros. `TryComputePartial` returns the same hash before and after the download completes → a sync taken from the hollow file matches its own record for ever and is never redone. Only the interior separates the two states.
+
+**A 64 KB run of zeros is conclusive for a muxed container.** Audio and video are interleaved, so a zero run that long needs *every* track silent-and-black across it at once; encoded video never emits that, and the PCM-silence case that could is broken up by the video packets between it. The sample size is what buys this — 4 KB is within reach of real content, and the cost of the larger chunk is bytes rather than round trips.
+
+**Cached on `path + size + write time`**, bounded, cleared wholesale when full. `FingerprintMatches` is reached ≈4× per target (→ B2) and each reach would otherwise pay twelve seeks. The identity rule is `ItemChangeGate`'s: a write moves the write time, so a changed file never reads its predecessor's entry.
+
+! **The digest is the interior alone.** The head and tail are the partial hash's bytes; folding them into this digest too makes both fingerprints move together, and the second one stops being independent evidence about exactly the file this exists to catch. Reading them for the zero count is a different question and costs the same open.
+
+**Why the edges are counted at all.** A client that has ¬yet taken the final piece leaves a zeroed tail on an otherwise complete file, and the interior says nothing about it. `EdgeZeroChunks` is what holds that file; `ZeroChunks` holds the hollow middle. `MediaReadiness` reports them as different messages ∵ they describe different states of the same download.
+
+**24 points, ¬12.** The samples are what bound the worst case: a preallocated file filled in order and stalled reads as whole once the last sample is covered, which at 12 points is 92% of the file and at 24 is 96%. Doubling them costs seeks on the readiness path alone and halves the uncovered span.
 
 ---
 
@@ -599,6 +617,45 @@ Decides which items the plugin may touch: the library allowlist, plus a real fil
 
 `IsUnder` does the library-root test w/ a separator boundary → `/media/movies` doesn't match `/media/movies-4k`. It compares `OrdinalIgnoreCase` unconditionally, unlike `SyncOrchestrator.IsWithin` which picks by OS → S1 in the twenty-first pass.
 
+### `MediaReadiness`
+
+Whether a video file has finished arriving. Jellyfin adds an item as soon as it sees a media file, and nothing in its API says whether that file is complete — so a download landing directly in a monitored folder can be picked up, syncing a subtitle against a truncated or hollow audio track.
+
+Three tests, cheapest first, with `MediaTailProbe` behind them as a fourth:
+
+- **Empty** → held.
+- **Written to inside the last 90 seconds** → held. This is what catches a file still *growing*: a sequential download's bytes are all real, nothing is zeroed, and only the write time says it is not finished. It costs the stat the check already performs.
+- **Any all-zero chunk, interior or edge** (`InteriorProbe`) → held. This is what catches the *preallocated* file, whose size never changes and whose write time stops moving the moment the client stalls or is paused. The edge case and the interior case are reported separately: a missing first or last piece is a different thing to explain than a hollow middle.
+
+! **A write time in the future is read as quiet, ¬held.** A share whose clock runs ahead of the server's would otherwise park every item on it permanently. Same rule as `Lapsed` in the orchestrator.
+
+! **A stalled *sequential* download is invisible to every test here.** A file that is simply short has no zeroed bytes anywhere — every byte present is real — so nothing in this component separates *stopped at 80%* from *finished*. That case belongs to `MediaTailProbe`, below, and this check deliberately does ¬ try to reach it.
+
+! **An unreadable or missing file is *ready*.** This check answers one question and does not stand in for the pipeline's own error reporting: a permission fault must surface as a failed record, ¬as an item that silently stops being synced.
+
+**Where it sits: after `IsStillCurrent`, before every stage that reads the video.** Ahead of that guard it would cost a probe on every already-synced target of every scan, which on a library over SMB is the whole scan's cost again. Behind it, the only targets that pay are the ones about to run an engine over the entire audio track anyway.
+
+**A held target writes no record at all** — no new row, and an existing row is returned untouched. The status panel then reports the item exactly as it was before the file started arriving, which is lag, not a lie (→ *The status panel invariant*). The item returns on its own: the gate signature carries the video's size and write time, both of which move as the file fills.
+
+**There is no setting.** The quiet period is a constant; a knob here would let an admin configure the plugin into syncing against half-written files.
+
+### `MediaTailProbe`
+
+The last gate before an engine runs, and the only one that reads the file's *content* rather than its bytes: **does the video carry the runtime its container declares?**
+
+Two `ffprobe` calls, both through `FfmpegProcess` so they inherit the timeout and the kill-the-tree path:
+
+1. `format=duration` — what the container claims.
+2. `packet=pts_time` for the first audio packet at or after `duration - margin`, via `-read_intervals <t>%+#1`.
+
+**The reading is where that packet lands, ¬whether one came back.** ! This is the whole component, and it is the opposite of the obvious design: asked to seek past the end of the data, **ffprobe returns the last packet it can reach and exits 0**, printing *File ended prematurely* to stderr. A presence test therefore calls every truncated file complete. Measured on a 420 s fixture: whole and 95% both answer 359.98 against a 360.02 seek, 80% answers 334.81, 60% answers 249.80. The verdict is `Short` when the packet lands more than `SeekSlackSeconds` (15) earlier than the seek point — comfortably past matroska cluster granularity, and far under the shortfall any real truncation produces.
+
+**The margin is the tolerance**, `2%` of the runtime clamped to 60–300 s. Nothing shorter than the margin is ever examined, which is deliberate: header durations are routinely a second or two out, and a file held by mistake is an item that silently stops being synced. Under `MinimumDurationSeconds` (180) the margin would be most of the runtime and the reading says nothing, so none is taken.
+
+**Every failure and every doubt is `Unknown`, and `Unknown` proceeds.** No ffprobe path, a probe that will not run, a duration that will not parse, a file with no audio stream: all of them return the item to the pipeline, which reports what is actually wrong with it. ! A gate whose failure mode is *hold* would take the whole library out on a broken ffmpeg install.
+
+**The cost is two child processes per _video_, ¬ per target.** The reading is cached on path + length + `LastWriteTimeUtc`, the same key `InteriorProbe` uses, ∵ the question is about the video and the loop above it runs over **subtitles** → an item w/ N tracks would otherwise pay 2N spawns for one answer, and a 24-stream `.idx` is on record here → AN1. ! **Only a decided verdict is kept.** Remembering an `Unknown` would retire the gate for that file for the life of the process; the Unknown paths return ahead of the cache so nothing has to remember not to. Even uncached it is only ever reached by a target already committed to decoding its entire audio track twice over, for the engine and for the audio check. It is ¬ reached for an unchanged target, ¬ in dry run, and ¬ before the free tests in `MediaReadiness`. The duration cannot come from Jellyfin's own `RunTimeTicks`: Jellyfin probed the same file, possibly while it was truncated, so the comparison would be circular.
+
 ### `SyncQueue`
 
 The single concurrency gate; every sync passes through it. ffsubsync decodes and VAD-analyzes an entire audio track — minutes of full-core work per file — and running an unbounded number of those next to a live transcode makes the server unusable.
@@ -663,6 +720,10 @@ What remains is `IsExhausted`, meaning only "this failed and nothing about it ha
 ! **The fingerprint is captured before the first stage that can fail**, ¬after the pipeline succeeds. Captured late, an OCR failure returned w/ `VideoPartialHash` still null and `IsExhausted` structurally unable to match → a bitmap track that timed out after twenty minutes was queued to do it again on every sweep, holding a permit each time. It never needed the converted path: an embedded target settles on the video hash alone, and an external target always has a source path.
 
 ! **The fingerprint is taken from the source, never the conversion.** `CaptureFingerprint` receives `target.SubtitlePath ?? inputPath` → an OCR'd external track is fingerprinted against the `.sub`/`.idx` the user has, ¬the scratch SRT deleted at the end of the run. Fingerprint the conversion instead and `IsStillCurrent` can never match again, re-OCRing the whole library every sweep.
+
+**The interior half of the video fingerprint.** `CaptureFingerprint` stores `VideoMiddleHash` — `InteriorProbe`'s digest — beside `VideoLastWriteUtc`, the write time it was taken at. `FingerprintMatches` compares it **only when the record carries one and the file's write time no longer matches the recorded one**; an unchanged write time means the bytes cannot have moved, so steady state pays one stat rather than twelve seeks. A row written before the field existed carries `null` and is read as matching, so an upgraded store re-syncs nothing.
+
+! **`SettledTwin` deliberately does ¬compare the interior.** Its records are already restricted to the same source and video hash, and a twin predating the field would be refused for a difference that is an upgrade rather than a change — a wave of redundant engine runs to prevent a case `MediaReadiness` already stops at the door.
 
 **`SettledTwin` adopts a twin's outcome instead of re-running the engine.** Another record on the same item w/ the same source hash, video hash and settings stamp already measured what this one would. `Atlantis: Milo's Return` carries four byte-identical sidecars and paid four engine runs to reach four identical rejections; `SubtitleDeduplicator` cannot collapse them ∵ `ToCandidate` requires `Synced` or `Skipped` and all four are `Failed`. ! Adoption is restricted to outcomes that wrote nothing **and** came from a measurement — a rejected offset or a below-minimum skip. A tool failure or timeout can be transient and deserves its retry, and a `Synced` outcome is never adopted ∵ that would claim a sidecar this target never wrote. ! An adopted row carries the twin's verdict w/ **no `Verify` stage of its own** — nothing measured it — so the stage it *does* stamp is chosen from the adopted flag, above.
 

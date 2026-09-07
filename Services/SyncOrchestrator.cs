@@ -37,6 +37,7 @@ public class SyncOrchestrator
     private readonly SyncVerifier _verifier;
     private readonly SubtitlePlacer _placer;
     private readonly SubtitleAcquirer _acquirer;
+    private readonly MediaTailProbe _tailProbe;
     private readonly VobSubStaging _vobSub;
     private readonly ILogger<SyncOrchestrator> _logger;
 
@@ -55,6 +56,7 @@ public class SyncOrchestrator
         IApplicationPaths applicationPaths,
         SubtitlePlacer placer,
         SubtitleAcquirer acquirer,
+        MediaTailProbe tailProbe,
         VobSubStaging vobSub,
         ILogger<SyncOrchestrator> logger)
     {
@@ -73,6 +75,7 @@ public class SyncOrchestrator
         _fileSystem = fileSystem;
         _placer = placer;
         _acquirer = acquirer;
+        _tailProbe = tailProbe;
         _logger = logger;
     }
 
@@ -264,6 +267,30 @@ public class SyncOrchestrator
             if (IsStillCurrent(record, target, target.SubtitlePath, config))
             {
                 _logger.LogDebug("{Item} ({Key}) is unchanged since the last sync", target.ItemName, target.Key);
+                return record;
+            }
+
+            // ! Nothing below may run against a file that is still arriving.
+            if (MediaReadiness.Assess(target.VideoPath) is { IsReady: false } holding)
+            {
+                _logger.LogInformation(
+                    "Holding {Item} ({Key}): {Message}",
+                    target.ItemName,
+                    target.Key,
+                    holding.Message);
+                return record;
+            }
+
+            var tail = await _tailProbe.InspectAsync(target.VideoPath, cancellationToken).ConfigureAwait(false);
+
+            if (tail.Verdict == TailVerdict.Short)
+            {
+                _logger.LogWarning(
+                    "Holding {Item} ({Key}): it declares {Declared:F0}s of runtime and its audio stops near {Reached:F0}s",
+                    target.ItemName,
+                    target.Key,
+                    tail.DeclaredSeconds,
+                    tail.ReachedSeconds);
                 return record;
             }
 
@@ -1208,6 +1235,8 @@ public class SyncOrchestrator
             var videoInfo = new FileInfo(target.VideoPath);
             record.VideoLength = videoInfo.Length;
             record.VideoPartialHash = FileFingerprint.TryComputePartial(target.VideoPath);
+            record.VideoLastWriteUtc = videoInfo.LastWriteTimeUtc;
+            record.VideoMiddleHash = InteriorProbe.TryRead(target.VideoPath)?.Digest;
 
             // The video hash already covers an embedded track.
             if (target.Origin == SubtitleOrigin.Embedded || subtitlePath is null)
@@ -1411,10 +1440,38 @@ public class SyncOrchestrator
     private static bool SettingsUnchanged(SyncRecord record, PluginConfiguration config)
         => record.SettingsStamp is null || record.SettingsStamp == config.OutcomeStamp();
 
+    // ! Compare the interior too. A matching head and tail do not prove the middle arrived.
+    private static bool InteriorUnchanged(SyncRecord record, string videoPath)
+    {
+        if (record.VideoMiddleHash is null)
+        {
+            return true;
+        }
+
+        try
+        {
+            if (new FileInfo(videoPath).LastWriteTimeUtc == record.VideoLastWriteUtc)
+            {
+                return true;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+
+        return InteriorProbe.TryRead(videoPath)?.Digest == record.VideoMiddleHash;
+    }
+
     private static bool FingerprintMatches(SyncRecord record, SubtitleTarget target, string? subtitlePath)
     {
         if (record.VideoPartialHash is null
             || record.VideoPartialHash != FileFingerprint.TryComputePartial(target.VideoPath))
+        {
+            return false;
+        }
+
+        if (!InteriorUnchanged(record, target.VideoPath))
         {
             return false;
         }

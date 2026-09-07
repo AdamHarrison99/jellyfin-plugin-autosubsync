@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.AutoSubSync.Subtitles;
 
-internal record FfmpegOutcome(bool Succeeded, string StandardError);
+internal record FfmpegOutcome(bool Succeeded, string StandardError, string StandardOutput = "");
 
 // One ffmpeg invocation, under the same timeout and kill-the-tree rules as the sync engines.
 internal static class FfmpegProcess
@@ -19,15 +19,23 @@ internal static class FfmpegProcess
         ProcessStartInfo startInfo,
         ILogger logger,
         CancellationToken cancellationToken,
-        int keepChars = StandardErrorTailChars)
+        int keepChars = StandardErrorTailChars,
+        bool captureStandardOutput = false)
     {
         var config = Plugin.Instance?.Configuration ?? new PluginConfiguration();
         var stderr = new StringBuilder();
+        var stdout = new StringBuilder();
 
         using var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
 
-        // ! Drained, not read. A full stdout pipe deadlocks the child.
-        process.OutputDataReceived += (_, _) => { };
+        // ! Always drained, read only where asked. A full stdout pipe deadlocks the child.
+        process.OutputDataReceived += (_, e) =>
+        {
+            if (captureStandardOutput && e.Data is not null)
+            {
+                AppendBounded(stdout, e.Data, keepChars);
+            }
+        };
 
         process.ErrorDataReceived += (_, e) =>
         {
@@ -51,10 +59,7 @@ internal static class FfmpegProcess
         process.BeginErrorReadLine();
 
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        if (config.PerSyncTimeoutMinutes > 0)
-        {
-            timeoutCts.CancelAfter(TimeSpan.FromMinutes(config.PerSyncTimeoutMinutes));
-        }
+        timeoutCts.CancelAfter(config.EffectiveSyncTimeout);
 
         try
         {
@@ -76,7 +81,10 @@ internal static class FfmpegProcess
             return new FfmpegOutcome(false, "ffmpeg timed out. " + Tail(stderr.ToString(), keepChars));
         }
 
-        return new FfmpegOutcome(process.ExitCode == 0, Tail(stderr.ToString(), keepChars));
+        return new FfmpegOutcome(
+            process.ExitCode == 0,
+            Tail(stderr.ToString(), keepChars),
+            Tail(stdout.ToString(), keepChars));
     }
 
     private static void KillProcessTree(Process process, ILogger logger)

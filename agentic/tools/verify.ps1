@@ -60,8 +60,8 @@ if (-not $SkipHarness) {
     $harnesses = @(
         'acquirecheck', 'configcheck', 'dedupecheck', 'gatecheck', 'langcheck', 'markercheck',
         'measurecheck', 'namingcheck', 'ocrcheck', 'orchestratorcheck', 'payloadcheck',
-        'placecheck', 'rollbackcheck', 'stalecheck', 'storecheck', 'subcheck', 'verifycheck',
-        'vobsubcheck'
+        'placecheck', 'readycheck', 'rollbackcheck', 'stalecheck', 'storecheck', 'subcheck',
+        'verifycheck', 'vobsubcheck'
     )
 
     foreach ($harness in $harnesses) {
@@ -78,7 +78,8 @@ if (-not $SkipHarness) {
     # Node harnesses. simulate-concurrency reads the control-law constants out of
     # AdaptiveConcurrency.cs and fails if they no longer match its own model.
     $nodeHarnesses = @(
-        'simulate-concurrency.mjs'
+        'simulate-concurrency.mjs',
+        'check-timeout.mjs'
     )
 
     foreach ($harness in $nodeHarnesses) {

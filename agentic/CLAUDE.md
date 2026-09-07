@@ -163,6 +163,8 @@ Each exists ∵ something shipped wrong once. Most link the real source → they
 | `rollbackcheck` | `dotnet run --project .\agentic\tools\rollbackcheck` | Rollback restores the library and refuses what it can't prove: retimed file restored from the vault · created file deleted · unmarked file untouched · removed duplicate restored · both paths deduplication's rename opens (a renamed survivor **w/** a backup restores under the old name, one **without** is only named back) · a failed record keeps its row ∵ that row is the only pointer to its backup · a kept download deleted like anything else created · **a row whose candidates were all refused keeping its row and its ledger**, ∵ rollback undoes files and cannot un-buy a download. Nothing else covered `RollbackService`, the one component that deletes user files |
 | `stalecheck` | `dotnet run --project .\agentic\tools\stalecheck` | `RecordReconciler`, the thing standing between the status panel and a count no run would produce again: an offered target left alone · a failed row for a vanished subtitle removed · a row holding a backup **kept** and uncounted · a `Created` output still on disk keeping the row rollback needs · a returning target counted again · deduplication's renamed survivor matched by path ¬key · an item outside the enabled libraries uncounted · a stale row `ReopenFailed` refuses to queue · **a retired row off the cards but still on the stage table**, left alone by `Reconcile` and refused by `ReopenFailed` · a downloaded subtitle through its whole life — offered w/ nothing bought, kept and placed, deleted by the user, its library leaving scope. ! **A download stops being offered ∵ it succeeded**, so the placed file is what keeps its row live. Exists ∵ the panel is the only view a user has → *The status panel invariant*. ! Matching on `TargetKey` alone reports the renamed survivor gone; deleting every unoffered row strands its vault copy |
 | `gatecheck` | `dotnet run --project .\agentic\tools\gatecheck` | `ItemChangeGate` both directions: a refresh provoked by the plugin's own writes is absorbed; an edited sidecar, replaced video, added/removed sidecar, and every retroactive setting reopen the item. Exists ∵ `RefreshItemAfterSync` fed the event handler its own output → a full scan grew a second uncontrolled wave behind itself. Neutering `Commit` reproduces the loop; dropping the offset bounds from the gate stamp fails the retroactivity cases |
+| `readycheck` | `dotnet run --project .\agentic\tools\readycheck` | **Whether a video file has finished arriving**, and whether one that finished later stops matching its record. `InteriorProbe` over fabricated files — whole, preallocated w/ a hollow middle, half-filled, missing its first or its last piece, under the sampling floor — then `MediaReadiness` over each: the quiet period both sides, an empty file, a clock skew that must ¬park an item, an unreadable file that must stay the pipeline's problem. ! The fixtures paint **no zero bytes**, ∵ a zero written on purpose is indistinguishable from one never written; and a refill must move the write time, ∵ the probe's cache is keyed on it. ! One case holds the digest to the **interior alone** — the head and tail are the partial hash's bytes, and folding them in here costs the second fingerprint its independence. Exists ∵ a preallocated download has a final size, head and tail while its middle is still zeros → `TryComputePartial` cannot tell the two apart and the hollow sync sticks for ever. Also `MediaTailProbe`: the margin law, the ffprobe output parsing, and — ! `--ffmpeg <p> --ffprobe <p>`, **opt-in, ¬in `verify.ps1`** — the verdict itself, against a fixture it encodes and truncates to 95/80/60%. ! Those verdict cases are the only proof of the reading that matters: **ffprobe answers a seek past the data with the last packet it can reach, ¬with nothing**, so a presence test passes every case here and ships broken. Run them on any change to the probe |
+| `check-timeout` | `node .\agentic\tools\check-timeout.mjs` | **Every spawned child is under the shared deadline.** Reads the C# as text — none of the four runners can be constructed without spawning a real child, so the invariant is checked where it lives. Three rules: the raw `PerSyncTimeoutMinutes` is named in `PluginConfiguration` **and nowhere else**, each of the four sites arms `CancelAfter(config.EffectiveSyncTimeout)`, and none arms it inside an `if`. ! The first rule is the one that generalizes — **a spawn site added later fails it without anyone remembering this harness exists**. Exists ∵ AM6 shipped an off switch on a hung-process guard, and regressing a single site passed the entire suite |
 | `dedupecheck` | `dotnet run --project .\agentic\tools\dedupecheck` | `SubtitleSimilarity` against pairs whose relationship is known — reflowed, re-split, restyled, retranslated, OCR'd, forced-cut → 0.85 is measured, ¬guessed. Two paths scores those instead. Caught the defect scoring a differing ASS style definition at 99.4%: one declaration outvoted by a per-cue token per cue → formatting is the **worse** of declarations and usage, never a blend |
 | `killcheck` | `dotnet run --project .\agentic\tools\killcheck -- --exe <assy-cli> --video <p> --subtitle <p> --out <p>` | Cancelling a sync reaps its children. `ffsubsync` runs its engine through `multiprocessing` → each worker is another `assy-cli`, and `Process.Kill(entireProcessTree: true)` is all that stands between a cancelled task and a machine full of orphans. Green on win-x64: 4 descendants incl. a worker + an ffmpeg, all reaped. **Windows-only** — reads the process table via WMI ∵ .NET exposes no parent pid |
 | `synccheck` | `node .\agentic\tools\synccheck\run.mjs --video <mkv> --truth <srt>` | Scores an engine against a correctly-timed subtitle: identity / fixed shifts / PAL 25↔23.976 stretch → median/p90/max start error, share within 150/500 ms, gaps welded shut. `engine@preset` writes a JSON config passed as `--config-file`. Established that `alass` + `autosubsync` had to be dropped → *Why there is one engine*. Still runs all three so that case stays re-checkable on a pin bump |
@@ -290,6 +292,7 @@ Before every release, audit the whole codebase. ! Read `AUDIT.md` first → ¬re
 9. **Rollback correctness** — restores backups before deleting outputs; never deletes a file it can't prove it created
 10. **Comment standards** — comments are ¬documentation; run the linter, then read them by hand (the script catches wording + run length, ¬whether a comment states *why* or has gone stale)
 11. **No personal data in anything published** — `agentic/` ships **inside the public repo**, so every file in it is world-readable at the next release. Sweep the whole tracked tree, ¬only the diff
+12. **Scratchpad and temporary files** — nothing reusable left outside `agentic/tools/`, and no server or user data left in a temp tree. ! Step 11 greps **tracked files** and cannot see one
 
 ### ! The personal-data sweep (audit step 11)
 
@@ -332,6 +335,37 @@ Then **read** what returns — a hit is ¬automatically a defect and a clean run
 ! **The third-party-fixture rule is `agentic/tools/*/fixtures/*.srt` — `.srt` only.** A fixture dropped in as `.ass`, `.vtt`, `.sup`, `.sub` or `.idx` is **¬ ignored** and commits third-party subtitle content on the next `git add -A`. Widen the rule before adding a fixture in any other format.
 
 ! **A machine-specific note is ¬deleted, it is relocated** — it goes to the agent's own private memory outside the repo, along w/ the rule saying so. Deleting it loses what the next agent needs.
+
+### ! The scratchpad sweep (audit step 12)
+
+The scratchpad is a **working surface, ¬a store**. Two rules, pulling opposite ways:
+
+- **Anything worth running twice belongs in `agentic/tools/`**, committed, so the next agent inherits it. A harness left in a temp directory is lost the moment that directory is cleared, and the next agent writes it again from scratch.
+- **Anything carrying server or user data is deleted as soon as it has been read.** A record store pulled off the field server, a log extract, a subtitle, a vault or config backup: each is the maintainer's private library described in full, sitting **outside the repo** where no `.gitignore` and no personal-data sweep can reach it. Keeping one "for the next question" is how it survives to the session after that.
+
+Sweep **every** session directory under the project's temp root, ¬only the current one:
+
+```powershell
+$b = "$env:TEMP\claude\<project-slug>"
+Get-ChildItem -LiteralPath $b -Recurse -File |
+  Where-Object { $_.FullName -notmatch '\\(bin|obj|node_modules|site-packages|__pycache__)\\' } |
+  ForEach-Object { "{0,10}  {1}" -f $_.Length, $_.FullName.Substring($b.Length + 1) }
+```
+
+! **That filter hides the bulk.** Run it a second time **without** the `Where-Object` before concluding a tree is clean — a probe project whose source is long gone still leaves megabytes of `bin/`, and an abandoned virtualenv is tens of megabytes of nothing. Then judge by class:
+
+| What | Where it goes |
+|---|---|
+| A script, harness or probe worth running again | `agentic/tools/`, committed |
+| A one-shot patch or sweep script | Deleted — it has done its job |
+| `records.json`, a log extract, a vault or config backup | **Deleted**, however useful it still looks |
+| Media, subtitles, a fixture cut from the real library | **Deleted** |
+| A synthetic fixture a harness encodes for itself | Deleted; the harness rebuilds it on demand |
+| `bin/`, `obj/`, a virtualenv, `node_modules` | Deleted |
+
+! **Leave the session transcripts alone.** `<user profile>\.claude\projects\<slug>\*.jsonl` and the `tool-results/` beside them are Claude Code's own history, ¬scratch — deleting one destroys the ability to resume that session. Where one holds server data, **report it and let the user decide**; it is ¬part of this sweep.
+
+! **A live session's own `tasks/*.output` is in use.** Clear a session's temp only once that session is done with it.
 
 ! **Do not commit code or cut a release until all findings have been presented to the user for review** — each w/ location, severity, proposed resolution; proceed only after approval.
 ! **Always update `AUDIT.md` with results immediately after completing an audit — do not ask for confirmation first.** Then check whether `README.md` needs updating for anything added since the last release.

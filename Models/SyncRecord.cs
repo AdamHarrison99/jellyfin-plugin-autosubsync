@@ -102,6 +102,12 @@ public class SyncRecord
 
     public string? VideoPartialHash { get; set; }
 
+    // The video's write time when the interior digest was taken.
+    public DateTime VideoLastWriteUtc { get; set; }
+
+    // ! Null on a record written before the field existed, and on a video too small to sample.
+    public string? VideoMiddleHash { get; set; }
+
     public DateTime CreatedUtc { get; set; }
 
     public DateTime UpdatedUtc { get; set; }

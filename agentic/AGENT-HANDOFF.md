@@ -85,6 +85,8 @@ Target **Jellyfin 10.11.x on net9.0**. Jellyfin 12 unreleased → ¬bump to its 
 
 `agentic/tools/` — committed, so the next agent inherits them. Anything worth running twice goes there; a throwaway for one sweep stays in the scratchpad and dies there. Diagnostic binaries too: `agentic/tools/ffmpeg/` holds vendored `ffmpeg`/`ffprobe` (¬in git).
 
+! **Server and user data — a pulled `records.json`, a log extract, a vault or config backup, anything off the field server — is deleted from the scratchpad as soon as it has been read**, ¬kept for the next question. It is the maintainer's library in full, outside the repo, where no `.gitignore` and no personal-data sweep reaches it. Audited at step 12 — *The scratchpad sweep* in `CLAUDE.md`.
+
 | Tool | Purpose |
 |---|---|
 | `verify.ps1` | Pre-commit gate, above |

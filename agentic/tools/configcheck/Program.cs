@@ -248,6 +248,30 @@ else
 }
 
 Console.WriteLine();
+Console.WriteLine("--- the hung-process guard has no off switch ---");
+
+// Normalize clamps to [Min, Max] on save, so anything outside it reached the file another way.
+foreach (var (stored, expected, note) in new[]
+{
+    (45, 45, "a saved value is used as written"),
+    (PluginConfiguration.MinSyncTimeoutMinutes, PluginConfiguration.MinSyncTimeoutMinutes, "the floor is usable"),
+    (PluginConfiguration.MaxSyncTimeoutMinutes, PluginConfiguration.MaxSyncTimeoutMinutes, "the ceiling is usable"),
+    (0, PluginConfiguration.DefaultSyncTimeoutMinutes, "zero does not disable the guard"),
+    (-1, PluginConfiguration.DefaultSyncTimeoutMinutes, "a negative does not disable the guard"),
+    (int.MaxValue, PluginConfiguration.DefaultSyncTimeoutMinutes, "an absurd value does not disable the guard")
+})
+{
+    var actual = new PluginConfiguration { PerSyncTimeoutMinutes = stored }.EffectiveSyncTimeout;
+    var same = actual == TimeSpan.FromMinutes(expected);
+    Console.WriteLine($"  {(same ? "ok  " : "FAIL")} {note}: stored {stored} -> {actual.TotalMinutes:F0} min");
+
+    if (!same)
+    {
+        failures.Add($"PerSyncTimeoutMinutes {stored}: expected {expected} min but got {actual.TotalMinutes:F0} min");
+    }
+}
+
+Console.WriteLine();
 
 if (failures.Count == 0)
 {

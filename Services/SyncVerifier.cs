@@ -238,10 +238,7 @@ public partial class SyncVerifier
         var config = Plugin.Instance?.Configuration ?? new PluginConfiguration();
         using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-        if (config.PerSyncTimeoutMinutes > 0)
-        {
-            budget.CancelAfter(TimeSpan.FromMinutes(config.PerSyncTimeoutMinutes));
-        }
+        budget.CancelAfter(config.EffectiveSyncTimeout);
 
         foreach (var window in windows)
         {
