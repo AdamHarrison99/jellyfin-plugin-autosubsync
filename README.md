@@ -17,7 +17,9 @@ It **does not** talk to the \*arr stack; This plugin is a deliberate, self-conta
 
 ## Requirements
 
-Jellyfin 10.11.0 or later, on 64-bit Windows, Linux, or macOS.
+Jellyfin 12.0.0 or later, on 64-bit Windows, Linux, or macOS. Servers still on 10.11 should stay on plugin version 1.6.5.0, the last release that runs there.
+
+Upgrading a server from 10.11 to 12 follows Jellyfin's own guidance: back up the data directory and remove installed plugins first, then reinstall this plugin once the server is on 12. Your settings, sync records and backup vault live in the plugin's data directory and are left in place.
 
 The sync engine, a few hundred megabytes, downloads once after installing or updating — from this
 plugin's own releases, against a checksum built into the plugin. Turning on OCR or hearing-impaired

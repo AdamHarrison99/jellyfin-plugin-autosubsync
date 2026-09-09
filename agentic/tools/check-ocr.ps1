@@ -24,7 +24,7 @@ $ErrorActionPreference = 'Continue'
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $seconv = Join-Path $root 'agentic\payload\seconv\win-x64\seconv.exe'
-$checker = Join-Path $root 'agentic\tools\vobsubcheck\bin\Release\net9.0\vobsubcheck.exe'
+$checker = Join-Path $root 'agentic\tools\vobsubcheck\bin\Release\net10.0\vobsubcheck.exe'
 
 if (-not (Test-Path -LiteralPath $seconv)) {
     throw "No local seconv. Run: .\agentic\tools\fetch-seconv.ps1"

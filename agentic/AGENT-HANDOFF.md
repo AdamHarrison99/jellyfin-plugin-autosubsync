@@ -72,7 +72,7 @@ dotnet build Jellyfin.Plugin.AutoSubSync.csproj   # intermediate check, from the
 
 `verify.ps1` runs **before every commit**, ¬after every edit — use `dotnet build` or the one relevant harness meanwhile. Exits 1 on a build error, **any build warning**, a comment violation, or payload drift. ! The zero-warning bar doesn't get lowered to get a commit through.
 
-Target **Jellyfin 10.11.x on net9.0**. Jellyfin 12 unreleased → ¬bump to its RCs. The 10.11 packages refuse to restore on net8.0.
+Target **Jellyfin 12.x on net10.0**. The 12 packages refuse to restore on net9.0. 10.11 is no longer supported → *Target platform* in `CLAUDE.md`.
 
 ## ! Git and releases
 

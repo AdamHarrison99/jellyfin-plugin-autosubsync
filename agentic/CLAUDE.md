@@ -55,9 +55,11 @@ From bash use forward slashes. A day's log runs to several MB and carries ~20k p
 
 ## Target platform
 
-**Jellyfin 10.11.x, `net9.0`**, via `Jellyfin.Controller`/`Jellyfin.Model` **10.11.0**.
+**Jellyfin 12.x, `net10.0`**, via `Jellyfin.Controller`/`Jellyfin.Model` **12.0.0**.
 
-! Pin to the **oldest** 10.11.x supported, ¬the newest available. The emitted assembly reference carries the package version → building against 10.11.11 makes `MediaBrowser.Controller 10.11.11.0` a load-time requirement and a 10.11.0 server cannot satisfy it, whatever `targetAbi` claims. `targetAbi` gates which servers Jellyfin *offers* the plugin to; the package version decides which can actually load it. They must agree, and the build failing is what proves no newer API is used. Jellyfin 12 unreleased → ¬its RCs. 10.11 targets `net9.0`; the packages refuse to restore on net8.0.
+! Pin to the **oldest** 12.x supported, ¬the newest available. The emitted assembly reference carries the package version → building against a later 12.0.x makes that exact `MediaBrowser.Controller` version a load-time requirement and a 12.0.0 server cannot satisfy it, whatever `targetAbi` claims. `targetAbi` gates which servers Jellyfin *offers* the plugin to; the package version decides which can actually load it. They must agree, and the build failing is what proves no newer API is used. 12 targets `net10.0`; the packages refuse to restore on net9.0 (`NU1202`).
+
+! **10.11 is no longer supported.** A `net10.0` assembly bound to `MediaBrowser.Controller 12.0.0.0` cannot load on a 10.11 server → **1.6.5.0 is the last release those servers can take**, and `targetAbi` `12.0.0.0` is what stops Jellyfin offering them anything newer. ¬re-add a 10.11 line without a second artifact: one DLL cannot serve both.
 
 ## Security invariants
 
@@ -256,12 +258,12 @@ Invoke-WebRequest -Uri <sourceUrl> -OutFile $tmp -UseBasicParsing
 
 **3.** Zip — DLL only; the payload is fetched at runtime and is never part of it:
 ```powershell
-Compress-Archive -Path "bin\Release\net9.0\Jellyfin.Plugin.AutoSubSync.dll" -DestinationPath "bin\Release\autosubsync-v{VERSION}.zip"
+Compress-Archive -Path "bin\Release\net10.0\Jellyfin.Plugin.AutoSubSync.dll" -DestinationPath "bin\Release\autosubsync-v{VERSION}.zip"
 ```
 
 **4.** MD5 **the zip**, ¬the DLL: `(Get-FileHash "bin\Release\autosubsync-v{VERSION}.zip" -Algorithm MD5).Hash.ToLower()`
 
-**5.** `manifest.json` — new entry at the **top** of `versions`: `version` (4-part) · `changelog` (bulleted, → *The changelogs are bulleted*) · `targetAbi` = the **minimum** server version supported, ¬the one built against (Jellyfin hides the plugin below it) = `10.11.0.0` matching `build.yaml`, raised only when something genuinely needs a later 10.11.x · `sourceUrl` = `https://github.com/AdamHarrison99/jellyfin-plugin-autosubsync/releases/download/v{VERSION}/autosubsync-v{VERSION}.zip` · `checksum` = step 4 · `timestamp` = ISO 8601 **with time**, actual current UTC, ¬midnight.
+**5.** `manifest.json` — new entry at the **top** of `versions`: `version` (4-part) · `changelog` (bulleted, → *The changelogs are bulleted*) · `targetAbi` = the **minimum** server version supported, ¬the one built against (Jellyfin hides the plugin below it) = `12.0.0.0` matching `build.yaml`, raised only when something genuinely needs a later 12.x · `sourceUrl` = `https://github.com/AdamHarrison99/jellyfin-plugin-autosubsync/releases/download/v{VERSION}/autosubsync-v{VERSION}.zip` · `checksum` = step 4 · `timestamp` = ISO 8601 **with time**, actual current UTC, ¬midnight.
 
 **6.** Commit + push to `master` — the second of the two commits. `git show --stat` must list exactly three files.
 

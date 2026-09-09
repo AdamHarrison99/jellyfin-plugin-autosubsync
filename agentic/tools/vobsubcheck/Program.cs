@@ -286,7 +286,7 @@ try
     Directory.Delete(scratch, recursive: true);
 
     // Stages one stream of a real file and prints the path, so the OCR step can be run against it.
-    // Windows PowerShell cannot load a net9.0 assembly, so this is how a script reaches the stager.
+    // Windows PowerShell cannot load a net10.0 assembly, so this is how a script reaches the stager.
     if (args.Length == 3 && File.Exists(args[0]) && int.TryParse(args[1], out var wanted))
     {
         var stager = new VobSubStaging(args[2], NullLogger<VobSubStaging>.Instance);

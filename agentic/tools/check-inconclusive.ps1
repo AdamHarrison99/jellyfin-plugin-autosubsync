@@ -71,7 +71,7 @@ Write-Host "profiling $($work.Count) titles`n"
 # One build, then the executable directly; dotnet run would rebuild once per title.
 & dotnet build (Join-Path $root 'agentic\tools\verifycheck') -c Debug --nologo -v quiet | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'verifycheck failed to build' }
-$exe = Join-Path $root 'agentic\tools\verifycheck\bin\Debug\net9.0\verifycheck.exe'
+$exe = Join-Path $root 'agentic\tools\verifycheck\bin\Debug\net10.0\verifycheck.exe'
 
 $results = @()
 $n = 0

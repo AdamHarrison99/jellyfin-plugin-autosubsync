@@ -70,7 +70,7 @@ Write-Host "running $($work.Count) refused titles end to end`n"
 
 & dotnet build (Join-Path $root 'agentic\tools\verifycheck') -c Debug --nologo -v quiet | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'verifycheck failed to build' }
-$check = Join-Path $root 'agentic\tools\verifycheck\bin\Debug\net9.0\verifycheck.exe'
+$check = Join-Path $root 'agentic\tools\verifycheck\bin\Debug\net10.0\verifycheck.exe'
 
 # The verdict line the harness prints, reduced to the fields worth comparing across two runs.
 function Read-Verdict([string]$video, [string]$subtitle) {
