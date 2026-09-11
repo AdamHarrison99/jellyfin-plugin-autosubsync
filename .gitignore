@@ -10,8 +10,13 @@ obj/
 agentic/payload/
 agentic/dist/
 agentic/tools/ffmpeg/
+agentic/tools/asrbench/bin/
+agentic/tools/asrbench/models/
+agentic/tools/asrbench/work/
+agentic/tools/asrbench/results/
 __pycache__/
 
 # Machine-local media paths for the calibrate harness.
 agentic/tools/verifycheck/calibrate.local.json
+agentic/tools/*/*.local.json
 agentic/tools/*/fixtures/

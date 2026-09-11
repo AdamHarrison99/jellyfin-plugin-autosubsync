@@ -4,10 +4,50 @@ Findings from pre-release audits, per the checklist in `CLAUDE.md`. Recorded so 
 
 > Key: `→` leads to / therefore · `∵` because · `¬` not · `!` trap · `w/` with · `≈` about.
 > Status: **[F]** fixed + shipped · **[O]** open · **[A]** accepted, deliberate · **[R]** measured and rejected.
-> Finding IDs are `<letter><n>`, one letter per pass, and a letter is never reused — `H1` means one thing forever. **Used: A B C D E F G H J K L M N P Q R S T U V W X Y Z AA AB AC AD AE AF AG AH AJ AK AL AM AN AP. Take the next pass's from `AQ`.** ! `I` and `O` are held back ∵ `I1`/`O1` read as `11`/`01`; when the pool runs out, go to `AA`, ¬to those.
+> Finding IDs are `<letter><n>`, one letter per pass, and a letter is never reused — `H1` means one thing forever. **Used: A B C D E F G H J K L M N P Q R S T U V W X Y Z AA AB AC AD AE AF AG AH AJ AK AL AM AN AP AQ. Take the next pass's from `AR`.** ! `I` and `O` are held back ∵ `I1`/`O1` read as `11`/`01`; when the pool runs out, go to `AA`, ¬to those.
 > Newest first. ! Passes before the fifteenth are collapsed to one line per finding — the code and `ARCHITECTURE.md` carry what shipped. What survives here is *why* something is the way it is, and what must ¬be re-flagged.
 
 ---
+
+## 2026-09-10 (fifty-fourth pass) — the ASR plan and the harness that measured it
+
+Scope: **uncommitted `agentic/` work alone** — the `IDEA-ASR` entry, the plan it was shaped into,
+and the `asrbench/` harness that ranked the models against the field library. **No shipped source
+file changed**, so ①–⑨ have no surface this pass; ⑩–⑫ and the published-tree rules are all of it.
+
+| # | Where | Defect | Sev | Status |
+| --- | --- | --- | --- | --- |
+| AQ1 | `plans/IDEA-ASR.md` | **A decision row quoted the maintainer verbatim.** `agentic/` ships inside the public repo and *a quotation of anything the user said* is on the never-publish list. Rewritten to state the reason itself — a transcription is the most expensive unit of work in the plugin — which is what the row needed to carry anyway | Med | **[F]** |
+| AQ2 | `tools/asrbench/models.json` | **A generated manifest wrote machine-local paths into the repo** — five of them carrying the account name — and it was **¬ignored** → the next `git add -A` commits them. Nothing reads the file; its writer now puts it beside the cache it describes, and the stray copy was moved there | Med | **[F]** |
+| AQ3 | `tools/asrbench/fetch-whisper.ps1`, `bench.mjs` | **Two comments described this machine** — why the cache sits outside the working copy — in a published tree, at documentation length besides. Cut to one line each; the machine-specific half belongs in the agent's private memory, which is where the rule sends it | Low | **[F]** |
+| AQ4 | `tools/asrbench/bench.mjs` | **A usage example named two titles from the library.** Harmless alone, but *a list of titles that discloses a private collection* is the by-eye half of ⑪, and the ids come from a gitignored local file. Now `<id>,<id>` | Low | **[F]** |
+
+! **AQ2 is the one that would have shipped.** `.gitignore` covers `agentic/tools/*/*.local.json`
+and the harness's `bin/`, `models/`, `work/` and `results/` — every large or local artefact it makes
+— but the manifest was written to the **script** directory under a plain name, which none of those
+rules match. ! A generated file lands where its writer puts it, ¬where the ignore rules expect it.
+
+! **This pass's own sweep read clean before it read true.** The untracked-file half was first run in
+bash, where the drive-letter pattern ends in a backslash, `grep` exits with *Trailing backslash*,
+and the `|| echo none` beside it printed **none** — indistinguishable from a clean tree. `CLAUDE.md`
+names this exact failure and says to run the patterns **in PowerShell, as written**. Re-run there,
+w/ a control string to prove the pattern still matches when a path is present, the four untracked
+files return **1** hit: the `language:\s*` regex literal, the documented benign class.
+
+**Verified** — ⑩ **comments** (AQ3 and AQ4; `verify.ps1`'s linter clean over 209 files) ·
+⑪ **personal data** (five patterns in PowerShell over tracked files — **51** drive-letter and **4**
+UNC hits, every one a documented benign class: regex literals, the Tesseract and Jellyfin probe
+paths, and this file's own prose. `0` for unix home, private IPv4 and address:port. The four
+untracked files swept separately as above, and `git check-ignore -v` re-confirms all six local
+artefact paths) · ⑫ **scratchpad** (three finished sessions' trees cleared — an already-delivered
+commit message, a probe's build output, and task logs; this session's own task outputs are in use
+and stay. ! The benchmark's media-derived artefacts — audio windows, transcripts, results — live in
+a `%LOCALAPPDATA%` cache, ¬the repo and ¬the scratchpad, ∵ they name titles) · `verify.ps1` clean:
+build 0/0, every harness passing, manifest matching the lock.
+
+! **The reference titles in `IDEAS.md` are pre-existing and deliberate.** The `IDEA-VAD` entry has
+named the same handful since it was written, and the ASR entry's onset paragraph cites those same
+measurements. Left as they are — flagged so the next pass does ¬re-raise them.
 
 ## 2026-09-09 (fifty-third pass) — the move to Jellyfin 12
 

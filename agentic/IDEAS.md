@@ -60,6 +60,154 @@ What is unshaped:
 The same conversion would also retire the last use of `SubtitleContent`'s MicroDVD reader, which
 was deleted when `.sub` support was dropped.
 
+## `IDEA-ASR` — transcribe the audio where downloading has not produced a subtitle
+
+> **Shaped → `agentic/plans/IDEA-ASR.md`.** That file carries the verified research
+> (`AS-F1`–`AS-F6`), the decisions (`AS-D1`–`AS-D7`), the pre-implementation checks and the
+> rejected alternatives. Read it before adding to this entry. ! **The route and the role are
+> decided there** — pinned payload, both roles, oracle as a fallback rung — and the *What is
+> unshaped* list below is kept as the argument those decisions answer, ¬as open work.
+
+Where a wanted language has nothing and the providers have not filled it, read the audio with
+speech recognition and make a subtitle out of it. `IDEA-ACQUIRE` shipped the gap-filling loop;
+this is what happens when that loop comes back empty.
+
+**Prior art, checked rather than assumed.** [whisper-subs](https://github.com/GeiserX/whisper-subs)
+is an actively developed Jellyfin plugin doing exactly this with whisper.cpp, and
+[subgen](https://github.com/McCloudS/subgen) does it as an external webhook service. → *can a
+Jellyfin plugin do this* is answered, and the only question worth an entry is whether **this**
+plugin should, and in what shape.
+
+### ! The audio check cannot judge the result
+
+The third invariant — *nothing unconfirmed by the video's own audio reaches the library* — holds
+∵ a downloaded file may be another show's and the audio is an **independent** witness. A transcript
+is ¬independent: its cue times are derived from that same audio, so they sit on the speech **by
+construction**, hallucinated words included. `SyncVerifier` would confirm a degenerate read as
+confidently as a good one. That is `Z3` — the engine agreeing with itself — raised and refused
+twice already, arriving here from a third direction.
+
+→ on this path the invariant offers **zero** protection, and something else has to. ! This is the
+difficulty of the whole idea, ¬a detail of it. An ASR subtitle arriving through the existing
+acquire loop would be handed to the same gate and **sail through it**, which makes the gate vacuous
+for the one producer it cannot assess. Any route that reuses the loop has to know which producer
+made the file.
+
+### The transcript as an oracle, which may be worth more than the subtitle
+
+**Decided: both roles, w/ the oracle as a fallback rather than a default.** The transcript is
+shipped as a last-resort subtitle *and* read as evidence — but the existing check runs first and
+the transcript is consulted **only where it has already abstained**.
+
+! **A third rung, ¬a replacement.** `silencedetect` → `webrtcvad` → transcript, each reached only
+on `Inconclusive`. That is the ladder `ScoreAsync` already implements, extended by one, and it is
+what answers the cost objection below: transcription fires on the population that has failed to
+measure **twice**, ¬on the library. The two standing rules of the second rung carry over unchanged
+— a `Misaligned` reading ends the check where it stands, and the fallback is **post-sync only**, ∵
+a pre-sync verdict from a new detector can *subtract* writes rather than only add verdicts.
+
+`IDEA-VAD` asks for exactly *a speech track, not a verdict*. A transcript is that, plus words. The
+two halves are ¬equally valuable:
+
+- **Onsets — real, but the gain is over `webrtcvad`, ¬over `silencedetect`.** The second pass
+  already shipped: `AssyVadOnsets` settles Monty Python and still reaches no verdict on Mad Men or
+  The Simpsons. So the open question is narrow — does a recognition model beat `webrtcvad` on that
+  residual? Plausible ∵ a lightweight detector degrades over a laugh bed and score where an ASR
+  encoder does not, but **unmeasured**, and `IDEA-VAD` already names the test that would settle it.
+  ! The cost is the objection: a 4–16 × 90 s plan is 6–24 minutes of audio to transcribe against
+  2–6 s to sample it today.
+- **Words — ¬circular, and the prize.** The circularity above applies to judging ASR's *own*
+  output. It does **¬** apply to judging a **downloaded** subtitle against a transcript: a
+  provider's human-authored file and a model reading the audio are two independent sources, and
+  comparing their **text** answers the one question nothing in the plugin can currently ask — *is
+  this subtitle even for this episode?* `CLAUDE.md` states that gap outright: the check refuses a
+  wrong-title match **by abstention, ¬detection**. Text overlap converts it to detection. It also
+  works where onsets are blind — a mix that defeats `silencedetect` does not stop dialogue being
+  transcribed, and a text comparison is timing-independent.
+
+! **The words survive delegation; the rest does ¬.** A generated `.srt` carries text, so the
+wrong-title comparison works against any producer's file. Confidence metadata, word-level
+timestamps, and transcribing on demand for the *check's* own purposes all require the recognition
+to run under this plugin.
+
+### Where the recognition runs — **decided: a pinned payload**, after delegation was found blocked
+
+Handing the work to whisper-subs as another entry in `DownloadProviders` **does not work**:
+it does ¬implement `MediaBrowser`'s `ISubtitleProvider`. Its `Providers/ISubtitleProvider.cs` is
+its own internal seam over transcription backends, and it delivers by writing a `.generated.srt`
+sidecar and refreshing the item. It is therefore invisible to `ISubtitleManager` → invisible to the
+acquire loop. Two things it could mean instead, neither free:
+
+- **Call its REST API.** Admin-elevated endpoints under its own plugin route. Cross-plugin coupling
+  to a private, unversioned surface, and it needs a credential this plugin has no store for.
+- **Recognise its output.** Discovery already scans sidecars → a generated file could be adopted
+  with its own provenance and gated. Zero coupling, but the plugin no longer controls **when**
+  generation happens → the download-then-generate ordering below is unreachable, ∵ that ordering
+  requires this plugin to decide the moment the budget is spent.
+
+! **Triggering is what the ordering needs.** Any shape where this plugin decides *now generate*
+requires either a payload of its own or a call into another plugin. Adoption alone cannot deliver
+it. → the shipped-subtitle half and the oracle half do not want the same answer here, which is
+part of why the role below is still open.
+
+**If it were a payload**, the pinning model mostly fits and three frictions are specific: prebuilt
+whisper.cpp binaries are published only on rolling build tags, ¬on the stable `v1.x` releases
+(`v1.9.3` carries no assets); the archives cover `win-x64`, `linux-x64` and `linux-arm64`, but the
+**GPU builds are Windows-only** → a pinned payload is CPU-only on the commonest deployment; and the
+weights are a second host at a different order of size to anything fetched today, against a
+`PayloadStore` that keys its cache on version and never re-hashes. Upstream's throughput figures
+are **unmeasured here** and would have to be, on the field library, before any of it is costed.
+
+### The budget becomes a total, and downloading has to be able to stop
+
+Today `MaxDownloadsPerItem` bounds fetches **within one acquire run**, and across runs `BudgetSpent`
+counts only the ledger attempts inside the `RetryDownloadsAfterDays` window — returning 0 outright
+when that setting is 0. → each sweep buys up to N *fresh* candidates, for ever, and the item is
+never finished with downloading.
+
+With generation enabled that inverts: **the same number becomes a lifetime ledger count per item**
+— spend N ever, then generate. Plus a setting, **off by default**, that keeps today's behaviour
+instead and exhausts every candidate the providers will offer before generating anything.
+
+- ! **A lifetime cap overrides `RetryDownloadsAfterDays`**, which exists precisely to buy again
+  later. That setting stops meaning anything for a capped item, and the config page would be
+  carrying two settings that contradict each other on the same row.
+- ! **The cap must ¬apply to the generator itself**, or the fallback is capped out before it is
+  reached. → the budget has to distinguish producers, which is the same requirement the vacuous
+  gate raises above. One mechanism, two callers.
+- **"Exhausted" is ¬a state a provider can assert.** The honest reading is *a sweep returned no
+  unledgered candidate*, which a later upload silently falsifies.
+- **Whether a generated subtitle ends the item is a setting**, ¬a baked-in decision: terminal
+  (the gap is closed, no further searching, ever) against provisional (the file fills the gap now,
+  later sweeps still search, a verified download replaces it). ! Note what the terminal reading
+  costs — placing the file closes the language gap, so discovery stops emitting an acquire target
+  and downloading stops **permanently**, which is the default outcome unless provisional is built.
+
+### What was unshaped
+
+! **Resolved in the plan.** Kept as the argument the decisions answer, ¬as open work.
+
+- **The role.** → `AS-D1`/`AS-D2`: both, with the oracle as a fallback rung rather than a default.
+- **What gates a generated subtitle.** → `AS-D4`, and ! the plan corrects the premise: the signals
+  are only **half** reachable. Per-token probability is emitted; **no-speech probability and average
+  log-probability are ¬emitted at all** — they are decoder *inputs*, not reported outputs. The gate
+  is therefore a *text-level* degeneracy detector over the finished file, a sibling of
+  `SdhDetector`, plus aggregated token probability and tightened decoder thresholds. → `AS-F4`.
+- **Language.** Recognition produces the language that is **spoken**; the translate task goes to
+  English and nowhere else. → *generate Dutch for an English film* needs a translation step that
+  does not exist here, and the setting has to say so or it promises what it cannot do.
+- **Naming, provenance and rollback.** A generated file is `Created`-like but not identical — it is
+  regenerable, where a download is not. `SubtitleProvenance` has three values and the marker rule
+  turns on what the plugin **created** → a fourth value is plausible, and the marker question is
+  whether an adopted file another plugin wrote may carry it. ! It may ¬— the marker names what
+  *this* plugin created, and rollback deletes on it.
+- **The settings count.** Enable, lifetime-versus-exhaust-first, terminal-versus-provisional,
+  language, model or endpoint — five before anything is built, on a config page that already
+  carries the acquire feature's own. ! Any of them reaching the screen is an **ask**, ¬a fix.
+- **Where it stops being an idea.** The budget change alone touches `SyncOrchestrator`,
+  `SubtitleAcquirer` and the record ledger → the moment the role is decided, that half is a plan
+  section rather than an entry here.
+
 ## `IDEA-VAD` — a real voice-activity detector inside the plugin's own check
 
 > **Implemented → `agentic/plans/IDEA-VAD-(DONE).md`.** That file holds the decided
