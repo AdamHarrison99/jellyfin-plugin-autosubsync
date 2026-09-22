@@ -13,7 +13,7 @@
     assets, which is how the pin is moved forward.
 .PARAMETER Check
     Reports whether a newer release is available and exits without writing anything. Exit code 2
-    means the pin is behind.
+    means the pin is behind and tools.seconv.declined does not name that release with a reason.
 .PARAMETER Download
     Downloads every asset and verifies GitHub's digest against a locally computed SHA-256.
 .EXAMPLE
@@ -93,8 +93,15 @@ if ($Check) {
         exit 0
     }
 
+    $declined = Get-DeclinedReason -Tool $tool -Tag $latest.tag_name
+    if ($declined) {
+        Write-Host "  seconv pin: $($tool.upstream.tag), $($latest.tag_name) declined: $declined" -ForegroundColor Green
+        exit 0
+    }
+
     Write-Host "  seconv pin: $($tool.upstream.tag) is behind $($latest.tag_name) (published $($latest.published_at))" -ForegroundColor Yellow
     Write-Host "  Run: .\agentic\tools\pin-seconv.ps1 -Tag $($latest.tag_name)" -ForegroundColor Yellow
+    Write-Host "  Or record the decision: tools.seconv.declined = { tag: '$($latest.tag_name)', reason: '...' } in payload.lock.json" -ForegroundColor Yellow
     exit 2
 }
 
@@ -182,6 +189,8 @@ if ($missing.Count -gt 0) {
 }
 
 # --- Record ----------------------------------------------------------------
+
+if ($Tag -ne $tool.upstream.tag) { $tool.PSObject.Properties.Remove('declined') }
 
 $tool.upstream.tag = $Tag
 $tool.version = $version

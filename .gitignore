@@ -20,3 +20,4 @@ __pycache__/
 agentic/tools/verifycheck/calibrate.local.json
 agentic/tools/*/*.local.json
 agentic/tools/*/fixtures/
+agentic/memory/

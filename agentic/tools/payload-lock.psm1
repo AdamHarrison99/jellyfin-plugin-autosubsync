@@ -128,6 +128,25 @@ function Get-LockTool {
 
 <#
 .SYNOPSIS
+    The recorded reason a tool stays behind this exact upstream tag, or $null.
+#>
+function Get-DeclinedReason {
+    param(
+        [Parameter(Mandatory)] $Tool,
+        [Parameter(Mandatory)][string]$Tag
+    )
+
+    if ($Tool.PSObject.Properties.Name -notcontains 'declined') { return $null }
+    if ([string]$Tool.declined.tag -ne $Tag) { return $null }
+
+    # ! No reason, no decline.
+    $reason = [string]$Tool.declined.reason
+    if ($reason.Trim().Length -eq 0) { return $null }
+    return $reason
+}
+
+<#
+.SYNOPSIS
     Stable hash over a directory tree: per-file SHA256 keyed by relative path.
 #>
 function Get-TreeHash {
@@ -375,6 +394,6 @@ function Write-PayloadManifest {
 }
 
 Export-ModuleMember -Function Get-RepoRoot, Get-LockPath, Get-PayloadRoot, Read-PayloadLock,
-Write-PayloadLock, Get-LockTool, Get-TreeHash, Get-CurrentRid, Get-ManifestPath, Get-DistRoot,
+Write-PayloadLock, Get-LockTool, Get-DeclinedReason, Get-TreeHash, Get-CurrentRid, Get-ManifestPath, Get-DistRoot,
 Expand-AssetTemplate, Get-ToolBaseUrl, Get-ToolAssets, New-PayloadManifestSource, Write-PayloadManifest,
 ConvertTo-StableJson, Write-TextFile

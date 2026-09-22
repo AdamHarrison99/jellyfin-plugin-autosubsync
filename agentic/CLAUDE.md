@@ -231,6 +231,7 @@ Release 1.1.2.0
 **0.** Check `README.md` for needed updates (new features, changed defaults, renamed tasks, new options). **Decide whether either pinned dependency moves** — a move makes this **minor**, ¬patch.
   - `assy-cli` moved → `build-assy.ps1 -Tag <new>` on every required platform *before* continuing, then upload `agentic/dist/` archives to the `payload-v<version>` release. ! **Publish these before the plugin release** — a manifest pinning a hash w/ no asset behind it installs and can never sync anything. The release gate asks upstream for its latest release and fails on a build behind it, as it does on a stale seconv pin.
   - `seconv` → `pin-seconv.ps1 -Check`; exit 2 → `-Tag <new> -Download`. Nothing uploaded. The release gate fails on a stale pin → leaving it is a deliberate decision, ¬a skipped step.
+  - **Leaving either behind** → record it in the lock by hand: `tools.<name>.declined = { "tag": "<upstream tag>", "reason": "<why>" }`. The gate accepts that exact tag w/ a non-blank reason and nothing else → the next upstream release fails it again. Moving the pin clears it. → a patch can ship while upstream is ahead, and the lock says why.
 
 **1.** `AssemblyVersion` + `FileVersion` in `Jellyfin.Plugin.AutoSubSync.csproj`. Jellyfin reads the version from DLL assembly metadata → skip this and the dashboard reports the old version. **Also `build.yaml`** in the same commit: `version`, `changelog`, `targetAbi`, `framework`. No tooling reads that file (¬CI, ¬JPRM) — which is exactly how it silently drifts.
 

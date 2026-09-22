@@ -514,6 +514,8 @@ foreach ($engine in $tool.expectedEngines) {
     else { $engineVersions[$engine] = 'bundled-by-upstream' }
 }
 
+if ($Tag -ne $tool.upstream.tag) { $tool.PSObject.Properties.Remove('declined') }
+
 $tool.upstream.tag = $Tag
 Set-LockProperty -Target $tool.upstream -Name 'version' -Value $upstreamVersion
 $tool.version = $version

@@ -370,7 +370,7 @@ function Test-PinIsCurrent {
 
     & $script -Check
     if ($LASTEXITCODE -eq 2) {
-        $errors.Add("The $Name pin is behind upstream. Move it with pin-$Name.ps1, or decide not to and re-run.")
+        $errors.Add("The $Name pin is behind upstream. Move it with pin-$Name.ps1, or record a decline under tools.$Name.declined in payload.lock.json.")
     }
     elseif ($LASTEXITCODE -ne 0) {
         $errors.Add("Could not determine whether the $Name pin is current (pin-$Name.ps1 exited $LASTEXITCODE).")
@@ -391,12 +391,18 @@ function Test-UpstreamIsCurrent {
     }
 
     $latest = [string]($result.Lines | Select-Object -First 1)
-    if ($latest -ne $Tool.upstream.tag) {
-        $errors.Add("The $Name build is behind upstream: it freezes $($Tool.upstream.tag) and $repo has released $latest. Rebuild it from $latest.")
-    }
-    else {
+    if ($latest -eq $Tool.upstream.tag) {
         Write-Host "  $Name upstream $latest : current" -ForegroundColor Green
+        return
     }
+
+    $declined = Get-DeclinedReason -Tool $Tool -Tag $latest
+    if ($declined) {
+        Write-Host "  $Name upstream $latest : declined, $declined" -ForegroundColor Green
+        return
+    }
+
+    $errors.Add("The $Name build is behind upstream: it freezes $($Tool.upstream.tag) and $repo has released $latest. Rebuild it from $latest, or record a decline under tools.$Name.declined in payload.lock.json.")
 }
 
 # --- Run every tool in the lock --------------------------------------------
