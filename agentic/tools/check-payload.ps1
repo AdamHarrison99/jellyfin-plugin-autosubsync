@@ -8,9 +8,9 @@
     serves, and a release cut with a platform missing.
 .PARAMETER ReleaseMode
     Promotes "payload missing for a required platform" and version mismatches from warnings to
-    failures, confirms every pinned archive has an asset behind it, confirms every manifest.json
-    entry still downloads, and reports a pin that has fallen behind upstream. Use before cutting a
-    release.
+    failures, confirms every pinned archive has an asset behind it with the same SHA-256, confirms
+    every manifest.json entry still downloads, and reports a pin or a build that has fallen behind
+    upstream. Use before cutting a release.
 #>
 [CmdletBinding()]
 param(
@@ -328,20 +328,28 @@ function Test-UploadedAssets {
         -Version $Tool.version -Tag $Tool.upstream.tag
 
     $result = Invoke-Captured -FilePath 'gh' -Arguments @(
-        'release', 'view', $assetTag, '--repo', $Tool.release.assetRepo,
-        '--json', 'assets', '--jq', '.assets[].name')
+        'release', 'view', $assetTag, '--repo', $Tool.release.assetRepo, '--json', 'assets')
 
     if ($result.ExitCode -ne 0) {
         $errors.Add("Release '$assetTag' does not exist on $($Tool.release.assetRepo).")
         return
     }
 
-    $uploaded = $result.Lines
+    $uploaded = @{}
+    foreach ($asset in (($result.Lines -join "`n") | ConvertFrom-Json).assets) {
+        $uploaded[$asset.name] = [string]$asset.digest
+    }
 
     foreach ($rid in $assets.Keys) {
         $assetName = $assets[$rid].name
-        if ($uploaded -notcontains $assetName) {
+        $digest = $uploaded[$assetName]
+
+        if (-not $uploaded.ContainsKey($assetName)) {
             $errors.Add("$Name '$rid' has no uploaded asset '$assetName' on '$assetTag'.")
+        }
+        # ! Two payloads of one upstream ship identically named archives, so a name proves nothing.
+        elseif ($digest -and $digest -ne "sha256:$($assets[$rid].sha256)") {
+            $errors.Add("$Name '$rid' asset '$assetName' on '$assetTag' is not the archive the lock pins (GitHub reports $digest).")
         }
         else {
             Write-Host "  asset $assetName : uploaded" -ForegroundColor Green
@@ -369,6 +377,28 @@ function Test-PinIsCurrent {
     }
 }
 
+# ! A built tool has no pin script to ask, so without this nothing notices upstream moving on.
+function Test-UpstreamIsCurrent {
+    param([string]$Name, $Tool)
+
+    $repo = ([uri]$Tool.upstream.repo).AbsolutePath.Trim('/')
+    $result = Invoke-Captured -FilePath 'gh' -Arguments @(
+        'release', 'view', '--repo', $repo, '--json', 'tagName', '--jq', '.tagName')
+
+    if ($result.ExitCode -ne 0) {
+        $errors.Add("Could not read the latest $Name release on $repo.")
+        return
+    }
+
+    $latest = [string]($result.Lines | Select-Object -First 1)
+    if ($latest -ne $Tool.upstream.tag) {
+        $errors.Add("The $Name build is behind upstream: it freezes $($Tool.upstream.tag) and $repo has released $latest. Rebuild it from $latest.")
+    }
+    else {
+        Write-Host "  $Name upstream $latest : current" -ForegroundColor Green
+    }
+}
+
 # --- Run every tool in the lock --------------------------------------------
 
 foreach ($property in $lock.tools.PSObject.Properties) {
@@ -389,6 +419,10 @@ if ($ReleaseMode) {
     else {
         foreach ($property in $lock.tools.PSObject.Properties) {
             Test-UploadedAssets -Name $property.Name -Tool $property.Value
+
+            if ($property.Value.acquisition -eq 'built') {
+                Test-UpstreamIsCurrent -Name $property.Name -Tool $property.Value
+            }
         }
     }
 

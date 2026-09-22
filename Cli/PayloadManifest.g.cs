@@ -17,27 +17,27 @@ public static class PayloadManifest
     public static readonly PayloadTool AssyCli = new(
         "assy-cli",
         "assy-cli",
-        "2.0",
-        "6.4",
+        "3.0",
+        "6.5",
         // ! Compiled in. A configurable download host is arbitrary code execution.
-        "https://github.com/AdamHarrison99/jellyfin-plugin-autosubsync/releases/download/payload-v2.0",
+        "https://github.com/AdamHarrison99/jellyfin-plugin-autosubsync/releases/download/payload-v3.0",
         [
-            new("win-x64", "assy-cli-6.4-win-x64.zip", "6c03fa12496ce404410a92572d72d17bc40f33567fd69c34ec54dfa70cbac243", 42255273L, PayloadArchiveFormat.Zip),
-            new("linux-x64", "assy-cli-6.4-linux-x64.zip", "aa8c2d058d567562fe9c2ae398e389f87e36d11b5583828753639945e19a3a39", 94422189L, PayloadArchiveFormat.Zip)
+            new("win-x64", "assy-cli-6.5-win-x64.zip", "1c238f8d4034bcfd1e19097c83474f98268996527586e1b7d717047ee4a43f58", 42413333L, PayloadArchiveFormat.Zip),
+            new("linux-x64", "assy-cli-6.5-linux-x64.zip", "b2156bfa24adbbd617cf181235db082dd06fb004c1f282759017ded0d0a16788", 94466125L, PayloadArchiveFormat.Zip)
         ]);
 
     public static readonly PayloadTool Seconv = new(
         "seconv",
         "seconv",
-        "5.1.0",
-        "5.1.0",
+        "5.2.0",
+        "5.2.0",
         // ! Compiled in. A configurable download host is arbitrary code execution.
-        "https://github.com/SubtitleEdit/subtitleedit/releases/download/v5.1.0",
+        "https://github.com/SubtitleEdit/subtitleedit/releases/download/v5.2.0",
         [
-            new("win-x64", "SeConv-Windows-x64.zip", "ce081a6c6844d44cb1373ee501a963c9e37c788bf757c2fa0b39821ef9969839", 42300410L, PayloadArchiveFormat.Zip),
-            new("linux-x64", "SeConv-Linux-x64.tar.gz", "3354dfeb4452b0dd8a11d8f3066c31a3116e2cbc137f271ac6b7e4f91896ba11", 41021313L, PayloadArchiveFormat.TarGz),
-            new("linux-arm64", "SeConv-Linux-ARM64.tar.gz", "ab58891abd54a1604fdf5956c340159bd2efbcaef8cf2c69d97fcc55b83b4718", 38962486L, PayloadArchiveFormat.TarGz),
-            new("osx-arm64", "SeConv-macOS-ARM64.zip", "d734ac8ca2d30ad2a09838bf0c1801ed83b0349385f782262102e5852d1dca21", 41767806L, PayloadArchiveFormat.Zip)
+            new("win-x64", "SeConv-Windows-x64.zip", "14c8b467815dd04847e0e7b1e633d222d9c14c6a307acadc03e21112803780b7", 42713078L, PayloadArchiveFormat.Zip),
+            new("linux-x64", "SeConv-Linux-x64.tar.gz", "54cc660132e6fed2c24eeca8e869a65b99ff5d3195ac34a962b7e749f1dede7a", 41417304L, PayloadArchiveFormat.TarGz),
+            new("linux-arm64", "SeConv-Linux-ARM64.tar.gz", "6316965ccbf9378468e939749ace34c7c8e1dabdfeede0d8f1c28be46b1674e5", 39367079L, PayloadArchiveFormat.TarGz),
+            new("osx-arm64", "SeConv-macOS-ARM64.zip", "56297cc09e0096d0dbe6720d23bf063a9465bd2af8c7091edb9ee13481142801", 42169362L, PayloadArchiveFormat.Zip)
         ]);
 
     public static readonly IReadOnlyList<PayloadTool> All = [AssyCli, Seconv];

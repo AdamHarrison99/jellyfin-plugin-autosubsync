@@ -49,9 +49,17 @@ public class SubtitleDiscoveryService
             return targets;
         }
 
+        var all = _mediaSourceManager.GetMediaStreams(item.Id);
+
+        // ! Ahead of the gap test. A file Jellyfin has not read yet lists no subtitles at all.
+        if (AwaitsProbe(item, all))
+        {
+            _logger.LogDebug("{Item}: Jellyfin has not read this file yet", item.Name);
+            return targets;
+        }
+
         // ! Kept whole. The gap test reads this list, never the filtered candidates built from it.
-        var streams = _mediaSourceManager
-            .GetMediaStreams(item.Id)
+        var streams = all
             .Where(s => s.Type == MediaStreamType.Subtitle)
             .ToList();
 
@@ -110,6 +118,14 @@ public class SubtitleDiscoveryService
 
         return targets;
     }
+
+    // A video file Jellyfin has announced but not yet probed.
+    public bool AwaitsProbe(BaseItem item)
+        => AwaitsProbe(item, _mediaSourceManager.GetMediaStreams(item.Id));
+
+    internal static bool AwaitsProbe(BaseItem item, IEnumerable<MediaStream> streams)
+        => item is Video { VideoType: VideoType.VideoFile }
+           && !streams.Any(s => s.Type is MediaStreamType.Video or MediaStreamType.Audio);
 
     // One target per wanted language the item has nothing in.
     private List<Candidate> BuildAcquireCandidates(

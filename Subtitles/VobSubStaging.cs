@@ -156,12 +156,18 @@ public sealed class VobSubStaging
     {
         var pending = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
-        await using (var reader = new FileStream(
-            source, FileMode.Open, FileAccess.Read, FileShare.Read, CopyBufferBytes, useAsync: true))
-        await using (var writer = new FileStream(
-            pending, FileMode.Create, FileAccess.Write, FileShare.None, CopyBufferBytes, useAsync: true))
+        var reader = new FileStream(
+            source, FileMode.Open, FileAccess.Read, FileShare.Read, CopyBufferBytes, useAsync: true);
+
+        await using (reader.ConfigureAwait(false))
         {
-            await reader.CopyToAsync(writer, CopyBufferBytes, cancellationToken).ConfigureAwait(false);
+            var writer = new FileStream(
+                pending, FileMode.Create, FileAccess.Write, FileShare.None, CopyBufferBytes, useAsync: true);
+
+            await using (writer.ConfigureAwait(false))
+            {
+                await reader.CopyToAsync(writer, CopyBufferBytes, cancellationToken).ConfigureAwait(false);
+            }
         }
 
         try

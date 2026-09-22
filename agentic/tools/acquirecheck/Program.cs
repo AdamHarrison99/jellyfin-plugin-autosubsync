@@ -24,12 +24,14 @@
 // Mutation: let a Failed row retire a candidate -> a refused request blacklists it for good.
 // Mutation: ledger a delivered dud as Failed -> the allowance buys it again every window.
 // Mutation: drop the denied-write guard -> a full scratch disk parks every provider.
+// Mutation: have AwaitsProbe return false -> a newly added item buys every wanted language.
 
 using System.Net.Http;
 using Jellyfin.Plugin.AutoSubSync.Configuration;
 using Jellyfin.Plugin.AutoSubSync.Models;
 using Jellyfin.Plugin.AutoSubSync.Services;
 using Jellyfin.Plugin.AutoSubSync.Subtitles;
+using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Subtitles;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Providers;
@@ -319,6 +321,28 @@ void GapTest()
             ? null
             : "an embedded track blocked the opt-out";
     });
+
+    // ! ItemAdded fires before the probe. An unread file lists nothing, so every language looks missing.
+    Check("a video file Jellyfin has not read yet is held for the probe", () =>
+        SubtitleDiscoveryService.AwaitsProbe(new Movie(), [])
+            ? null
+            : "an unread file was taken for one with no subtitles");
+
+    Check("a read file with no subtitles is not held", () =>
+        !SubtitleDiscoveryService.AwaitsProbe(new Movie(), [Track(MediaStreamType.Video)])
+            ? null
+            : "a probed file was held for ever");
+
+    Check("an audio stream alone marks the file read", () =>
+        !SubtitleDiscoveryService.AwaitsProbe(new Movie(), [Track(MediaStreamType.Audio)])
+            ? null
+            : "a probed file was held for ever");
+
+    // ! A disc image is never probed. It keeps its unsupported target instead.
+    Check("a disc image is never held for a probe", () =>
+        !SubtitleDiscoveryService.AwaitsProbe(new Movie { VideoType = VideoType.Iso }, [])
+            ? null
+            : "a disc image was held for a probe that never comes");
 }
 
 // ---------------------------------------------------------------- pre-fetch filters
@@ -1601,6 +1625,8 @@ static MediaStream Stream(
         Codec = codec,
         Path = path
     };
+
+static MediaStream Track(MediaStreamType type) => new() { Type = type };
 
 static MediaStream External(string language) => Stream(language, external: true);
 

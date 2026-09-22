@@ -95,7 +95,7 @@ Target **Jellyfin 12.x on net10.0**. The 12 packages refuse to restore on net9.0
 | `pin-seconv.ps1` | Pins seconv to an upstream asset + records hashes; `-Check` reports a stale pin |
 | `check-payload.ps1` | Verifies payload ↔ lock ↔ generated manifest ↔ uploaded assets agree |
 | `payload-lock.psm1` | Lock/manifest helpers (¬run directly) |
-| `payloadcheck/` | A bad payload archive is refused: wrong hash, traversal entry, missing binary |
+| `payloadcheck/` | A bad payload archive is refused: wrong hash, traversal entry, missing binary · a moved pin never resolves to the old payload |
 | `storecheck/` | The v1 → staged `records.json` migration, against a fixture. Also `SyncOutcome` — how the status panel groups a stored outcome, incl. ! that a **stale `Verify` stage cannot outvote `RefusedByAudio`** — and that a reopen clears everything describing the old run |
 | `namingcheck/` | Same-language tracks get distinct sidecar names; single-track names never change. Also the slot rule that skips a bitmap when readable text serves it — ! incl. the forced and hearing-impaired cases, ∵ a language-wide rule drops signs and songs |
 | `markercheck/` | The marker rule end to end: created files carry it (download, extraction, side-by-side), an in-place retime keeps its indexed name unmarked, a scanned file is never renamed, deduplication neither adds nor strips it. ! It guards a **maintainer-stated** invariant, ¬an inferred one — a finding that some path "should" also be marked is wrong until the rule itself changes |

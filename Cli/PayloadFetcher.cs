@@ -162,25 +162,32 @@ public class PayloadFetcher
 
         var total = response.Content.Headers.ContentLength ?? asset.Size;
 
-        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        await using var target = new FileStream(
-            destination, FileMode.Create, FileAccess.Write, FileShare.None, CopyBufferBytes, useAsync: true);
+        var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
 
-        var buffer = new byte[CopyBufferBytes];
-        long received = 0;
-        var reported = 0;
-        int read;
-
-        while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        await using (source.ConfigureAwait(false))
         {
-            await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
-            received += read;
+            var target = new FileStream(
+                destination, FileMode.Create, FileAccess.Write, FileShare.None, CopyBufferBytes, useAsync: true);
 
-            var percent = total <= 0 ? 0 : (int)(received * 100 / total);
-            if (percent >= reported + LogEveryPercent)
+            await using (target.ConfigureAwait(false))
             {
-                reported = percent - (percent % LogEveryPercent);
-                _logger.LogInformation("{Tool} payload download {Percent}%", tool.Name, reported);
+                var buffer = new byte[CopyBufferBytes];
+                long received = 0;
+                var reported = 0;
+                int read;
+
+                while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                {
+                    await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                    received += read;
+
+                    var percent = total <= 0 ? 0 : (int)(received * 100 / total);
+                    if (percent >= reported + LogEveryPercent)
+                    {
+                        reported = percent - (percent % LogEveryPercent);
+                        _logger.LogInformation("{Tool} payload download {Percent}%", tool.Name, reported);
+                    }
+                }
             }
         }
     }

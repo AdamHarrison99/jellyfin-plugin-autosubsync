@@ -180,6 +180,32 @@ try
         Expect(Directory.Exists(other), "pruning one tool deleted another tool's payload");
     });
 
+    Check("a version bump misses the old payload, installs beside it, then prunes it", () =>
+    {
+        var (store, fetcher, home) = NewHarness();
+        var previous = tarTool with { Version = "1.0" };
+        var current = tarTool with { Version = "2.0" };
+
+        var old = BuildTarGz(home, "old.tar.gz", entries => entries[previous.ExecutableName] = "#!/bin/false\n");
+        fetcher.Install(previous, old, AssetFor(old, PayloadArchiveFormat.TarGz), deleteSource: true);
+
+        Expect(store.ResolveExecutable(previous, rid) is not null, "the old version did not install");
+        Expect(
+            store.ResolveExecutable(current, rid) is null,
+            "the new version resolved to the old payload, so it would never be fetched");
+
+        var fresh = BuildTarGz(home, "new.tar.gz", entries => entries[current.ExecutableName] = "#!/bin/false\n");
+        var result = fetcher.Install(current, fresh, AssetFor(fresh, PayloadArchiveFormat.TarGz), deleteSource: true);
+
+        Expect(result.Outcome == PayloadFetchOutcome.Installed, $"outcome was {result.Outcome}");
+        Expect(
+            store.ResolveExecutable(current, rid) == Path.Combine(store.DirectoryFor(current, rid), current.ExecutableName),
+            "the new version does not resolve from its own directory");
+        Expect(
+            !Directory.Exists(Path.Combine(store.Root, previous.Name, previous.Version)),
+            "the old version survived the upgrade");
+    });
+
     Check("a failed promotion restores the previous payload", () =>
     {
         var (store, fetcher, home) = NewHarness();

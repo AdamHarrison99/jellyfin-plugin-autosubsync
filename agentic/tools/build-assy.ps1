@@ -118,10 +118,10 @@ function Invoke-Captured {
     $process = Start-Process -FilePath $FilePath -ArgumentList $Arguments -NoNewWindow -Wait -PassThru `
         -RedirectStandardOutput $outFile -RedirectStandardError $errFile
 
-    $text = (Get-Content $outFile -Raw -ErrorAction SilentlyContinue) +
-            (Get-Content $errFile -Raw -ErrorAction SilentlyContinue)
+    $stdout = [string](Get-Content $outFile -Raw -ErrorAction SilentlyContinue)
+    $text = $stdout + (Get-Content $errFile -Raw -ErrorAction SilentlyContinue)
 
-    return [pscustomobject]@{ ExitCode = $process.ExitCode; Output = [string]$text }
+    return [pscustomobject]@{ ExitCode = $process.ExitCode; Output = [string]$text; StdOut = $stdout }
 }
 
 $lock = Read-PayloadLock
@@ -137,6 +137,9 @@ $binaryName = $tool.binaryName
 
 if (-not $Tag) { $Tag = $tool.upstream.tag }
 if (-not $Rid) { $Rid = Get-CurrentRid }
+
+# ! From the tag being built, never the lock. The lock still names the previous upstream here.
+$upstreamVersion = $Tag -replace '^v', ''
 
 # ! The payload's own revision, ¬upstream's version. It keys the plugin's payload cache, so a
 #   rebuild that keeps the old number is never fetched by a server that already holds one.
@@ -323,7 +326,9 @@ $pyiArgs = @(
     '--exclude-module', 'PyQt6.QtQuick',
     '--exclude-module', 'tkinter',
     '--exclude-module', 'matplotlib',
-    '--exclude-module', 'static_ffmpeg'
+    '--exclude-module', 'static_ffmpeg',
+    # ! Reached only by lapse and by Silero VAD, neither of which the plugin selects.
+    '--exclude-module', 'onnxruntime'
 )
 
 foreach ($item in $bundled) {
@@ -368,6 +373,16 @@ if ($strays) {
 }
 Write-Host '  no bundled alass binary' -ForegroundColor Green
 
+# ! Upstream declares it a hard dependency from 6.5, so a dropped exclusion brings back ~36 MB.
+$runtimes = Get-ChildItem -Path $built -Recurse -File |
+    Where-Object { $_.Name -like '*onnxruntime*' }
+
+if ($runtimes) {
+    $runtimes | Select-Object -First 5 | ForEach-Object { Write-Host "  found: $($_.FullName)" -ForegroundColor Red }
+    throw 'The freeze bundled onnxruntime. The plugin never runs lapse or Silero VAD.'
+}
+Write-Host '  no bundled onnxruntime' -ForegroundColor Green
+
 if ($Rid -like 'win-*') {
     $exe = Join-Path $built "$($binaryName).exe"
 }
@@ -395,11 +410,15 @@ if (-not $SkipSmokeTest) {
         Write-Host $versionRun.Output -ForegroundColor Red
         throw "Smoke test failed: '$($binaryName) version' exited $($versionRun.ExitCode)"
     }
-    $reportedVersion = $versionRun.Output.Trim()
+    # ! Stdout alone. Upstream logs its config path to stderr on every start.
+    $reportedVersion = $versionRun.StdOut.Trim()
 
     # ! 'Unknown' means main/VERSION never made it in, and other data files will be missing too.
     if ($reportedVersion -match 'unknown' -or $reportedVersion.Length -eq 0) {
         throw "The frozen binary reports its version as '$reportedVersion'. Its data files did not make it into the freeze."
+    }
+    if ($reportedVersion -ne $upstreamVersion) {
+        throw "The frozen binary reports '$reportedVersion' but $Tag was built. The archive would be named for a version it does not contain."
     }
     Write-Host "  version: $reportedVersion" -ForegroundColor Green
 
@@ -478,7 +497,7 @@ $treeHash = Get-TreeHash -Path $destRoot
 $distRoot = Get-DistRoot
 New-Item -ItemType Directory -Force -Path $distRoot | Out-Null
 
-$archiveName = Expand-AssetTemplate -Template $tool.release.assetName -Version $version -Upstream $tool.upstream.version -Tag $tool.upstream.tag -Rid $Rid
+$archiveName = Expand-AssetTemplate -Template $tool.release.assetName -Version $version -Upstream $upstreamVersion -Tag $Tag -Rid $Rid
 $archivePath = Join-Path $distRoot $archiveName
 
 Remove-Item -Force $archivePath -ErrorAction SilentlyContinue
@@ -496,7 +515,7 @@ foreach ($engine in $tool.expectedEngines) {
 }
 
 $tool.upstream.tag = $Tag
-Set-LockProperty -Target $tool.upstream -Name 'version' -Value ($Tag -replace '^v', '')
+Set-LockProperty -Target $tool.upstream -Name 'version' -Value $upstreamVersion
 $tool.version = $version
 Set-LockProperty -Target $tool -Name 'buildPython' -Value $hostSeries
 

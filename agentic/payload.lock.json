@@ -7,11 +7,11 @@
       "binaryName": "assy-cli",
       "upstream": {
         "repo": "https://github.com/denizsafak/AutoSubSync",
-        "tag": "v6.4",
+        "tag": "v6.5",
         "entryPoint": "main/cli.py",
-        "version": "6.4"
+        "version": "6.5"
       },
-      "version": "2.0",
+      "version": "3.0",
       "release": {
         "assetRepo": "AdamHarrison99/jellyfin-plugin-autosubsync",
         "assetTag": "payload-v{version}",
@@ -32,37 +32,37 @@
         "engines": {
           "ffsubsync": "0.5.1"
         },
-        "numpy": "2.5.2",
+        "numpy": "2.5.3",
         "scipy": "absent"
       },
       "payloads": {
         "win-x64": {
-          "tag": "v6.4",
-          "commit": "267d90555a340322271c04ba9f44cd97a737576a",
-          "sha256": "6b34c32cc1f416a0ae56c04ce2c5d46b1163e211d46e25ab66472e29879b4c14",
+          "tag": "v6.5",
+          "commit": "db7875b8ab89832c0223ca4253f050ecb724860f",
+          "sha256": "c4fb14934f95deef07f188be357698a51ca41294ac16484030793fd1afe7a014",
           "fileCount": 230,
-          "sizeMb": 95.2,
-          "archiveName": "assy-cli-6.4-win-x64.zip",
-          "archiveSha256": "6c03fa12496ce404410a92572d72d17bc40f33567fd69c34ec54dfa70cbac243",
-          "archiveSize": 42255273,
-          "builtUtc": "08/18/2026 22:31:43",
+          "sizeMb": 95.5,
+          "archiveName": "assy-cli-6.5-win-x64.zip",
+          "archiveSha256": "1c238f8d4034bcfd1e19097c83474f98268996527586e1b7d717047ee4a43f58",
+          "archiveSize": 42413333,
+          "builtUtc": "09/22/2026 20:40:02",
           "builtOn": "Microsoft Windows NT 10.0.26200.0",
           "python": "3.13.14",
-          "pyinstaller": "6.22.2"
+          "pyinstaller": "6.22.3"
         },
         "linux-x64": {
-          "tag": "v6.4",
-          "commit": "267d90555a340322271c04ba9f44cd97a737576a",
-          "sha256": "384fb68b7b37a5f42ae28008767869213abc1adb227c33a4cf9b920be2f9265a",
+          "tag": "v6.5",
+          "commit": "db7875b8ab89832c0223ca4253f050ecb724860f",
+          "sha256": "caf3cf8b63948173fccf02244817c11281496af49cea79875f94dc277442cbbf",
           "fileCount": 220,
-          "sizeMb": 236.6,
-          "archiveName": "assy-cli-6.4-linux-x64.zip",
-          "archiveSha256": "aa8c2d058d567562fe9c2ae398e389f87e36d11b5583828753639945e19a3a39",
-          "archiveSize": 94422189,
-          "builtUtc": "2026-08-18T22:38:30Z",
+          "sizeMb": 235.2,
+          "archiveName": "assy-cli-6.5-linux-x64.zip",
+          "archiveSha256": "b2156bfa24adbbd617cf181235db082dd06fb004c1f282759017ded0d0a16788",
+          "archiveSize": 94466125,
+          "builtUtc": "2026-09-22T20:46:50Z",
           "builtOn": "Unix 6.18.33.2",
           "python": "3.13.15",
-          "pyinstaller": "6.22.2"
+          "pyinstaller": "6.22.3"
         }
       },
       "buildPython": "3.13"
@@ -73,9 +73,9 @@
       "binaryName": "seconv",
       "upstream": {
         "repo": "https://github.com/SubtitleEdit/subtitleedit",
-        "tag": "v5.1.0"
+        "tag": "v5.2.0"
       },
-      "version": "5.1.0",
+      "version": "5.2.0",
       "release": {
         "assetRepo": "SubtitleEdit/subtitleedit",
         "assetTag": "{tag}"
@@ -97,30 +97,30 @@
       "assets": {
         "win-x64": {
           "name": "SeConv-Windows-x64.zip",
-          "sha256": "ce081a6c6844d44cb1373ee501a963c9e37c788bf757c2fa0b39821ef9969839",
-          "size": 42300410,
+          "sha256": "14c8b467815dd04847e0e7b1e633d222d9c14c6a307acadc03e21112803780b7",
+          "size": 42713078,
           "format": "zip"
         },
         "linux-x64": {
           "name": "SeConv-Linux-x64.tar.gz",
-          "sha256": "3354dfeb4452b0dd8a11d8f3066c31a3116e2cbc137f271ac6b7e4f91896ba11",
-          "size": 41021313,
+          "sha256": "54cc660132e6fed2c24eeca8e869a65b99ff5d3195ac34a962b7e749f1dede7a",
+          "size": 41417304,
           "format": "tar.gz"
         },
         "linux-arm64": {
           "name": "SeConv-Linux-ARM64.tar.gz",
-          "sha256": "ab58891abd54a1604fdf5956c340159bd2efbcaef8cf2c69d97fcc55b83b4718",
-          "size": 38962486,
+          "sha256": "6316965ccbf9378468e939749ace34c7c8e1dabdfeede0d8f1c28be46b1674e5",
+          "size": 39367079,
           "format": "tar.gz"
         },
         "osx-arm64": {
           "name": "SeConv-macOS-ARM64.zip",
-          "sha256": "d734ac8ca2d30ad2a09838bf0c1801ed83b0349385f782262102e5852d1dca21",
-          "size": 41767806,
+          "sha256": "56297cc09e0096d0dbe6720d23bf063a9465bd2af8c7091edb9ee13481142801",
+          "size": 42169362,
           "format": "zip"
         }
       },
-      "pinnedUtc": "08/12/2026 03:48:42",
+      "pinnedUtc": "09/22/2026 20:21:26",
       "verifiedLocally": true
     }
   }

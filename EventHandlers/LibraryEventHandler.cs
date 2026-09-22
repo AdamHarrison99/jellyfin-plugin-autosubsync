@@ -95,6 +95,14 @@ public class LibraryEventHandler : IHostedService, IDisposable
     {
         try
         {
+            // ! First, and neither gated nor debounced. The refresh that follows the probe is the one.
+            if (_discovery.AwaitsProbe(item))
+            {
+                Release(item.Id);
+                _logger.LogDebug("{Name} has not been read by Jellyfin yet", item.Name);
+                return;
+            }
+
             var config = Plugin.Instance?.Configuration;
             if (config is null || !_scopeResolver.IsInScope(item, config))
             {
@@ -167,6 +175,14 @@ public class LibraryEventHandler : IHostedService, IDisposable
             }
 
             return true;
+        }
+    }
+
+    private void Release(Guid itemId)
+    {
+        lock (_debounceLock)
+        {
+            _lastQueued.Remove(itemId);
         }
     }
 
