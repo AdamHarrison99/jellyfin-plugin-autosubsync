@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "2.1.0.0",
+        "changelog": "- Waits for Jellyfin to finish reading a newly added video before looking for missing subtitles, so it no longer downloads one for every wanted language when the file already has them\n- Syncs with AutoSubSync 6.5, and uses Subtitle Edit 5.2.0 for OCR and hearing-impaired removal\n- The sync engine downloads again once after updating, as does Subtitle Edit's converter where OCR or hearing-impaired removal is on",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/AdamHarrison99/jellyfin-plugin-autosubsync/releases/download/v2.1.0.0/autosubsync-v2.1.0.0.zip",
+        "checksum": "b69953fe21eea78f968a18588353c5f6",
+        "timestamp": "2026-09-22T21:16:30Z"
+      },
+      {
         "version": "2.0.0.0",
         "changelog": "- Runs on Jellyfin 12, which this release now requires\n- Servers still on 10.11 should stay on 1.6.5.0, the last release that runs there\n- Subtitle syncing, downloads and the status panel are unchanged from 1.6.5.0",
         "targetAbi": "12.0.0.0",

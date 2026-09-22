@@ -1,6 +1,6 @@
 name: "AutoSubSync"
 guid: "6dbc32c5-1c68-481e-b066-9521552a2615"
-version: "2.0.0.0"
+version: "2.1.0.0"
 targetAbi: "12.0.0.0"
 framework: "net10.0"
 overview: "Automatically synchronizes external and embedded subtitles across your library, and can download one where a wanted language has none."
@@ -19,6 +19,6 @@ owner: "AdamHarrison99"
 artifacts:
   - "Jellyfin.Plugin.AutoSubSync.dll"
 changelog: |
-  - Runs on Jellyfin 12, which this release now requires
-  - Servers still on 10.11 should stay on 1.6.5.0, the last release that runs there
-  - Subtitle syncing, downloads and the status panel are unchanged from 1.6.5.0
+  - Waits for Jellyfin to finish reading a newly added video before looking for missing subtitles, so it no longer downloads one for every wanted language when the file already has them
+  - Syncs with AutoSubSync 6.5, and uses Subtitle Edit 5.2.0 for OCR and hearing-impaired removal
+  - The sync engine downloads again once after updating, as does Subtitle Edit's converter where OCR or hearing-impaired removal is on
