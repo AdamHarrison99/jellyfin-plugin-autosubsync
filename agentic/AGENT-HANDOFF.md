@@ -15,7 +15,7 @@ Read fully before touching code. **"Read the handoff" = read this entire file to
 - **`agentic/ARCHITECTURE.md`** — what each component does and **why built code works that way**.
 - **`agentic/AUDIT.md`** — audit history. Read before auditing → ¬re-flag known false positives.
 - **`agentic/memory/`** — the agent's own persistent memory, index in `MEMORY.md`. Lives here → it travels w/ the repo and is readable. ! Write every **project** memory here. A memory that needs a real name, hostname, drive letter or a quotation to make sense does **¬** belong in the repo — it goes in the agent's own local store instead, along w/ the rule saying so.
-- **`agentic/IDEAS.md`** — unshaped ideas only. Anything w/ a data model → design document, *Roadmap: the staged pipeline* (Phases 8–10).
+- **`agentic/IDEAS.md`** — unshaped ideas only. Anything w/ a data model → design document. (OCR, SDH stripping and downloading were specified there as *Roadmap: the staged pipeline*, Phases 8–10, and are built.)
 - **`agentic/JellyfinPlugin-AutoSubSync plan.md`** — design + rationale for work **¬yet built**.
 - `Jellyfin.Plugin.AutoSubSync/README.md` — user-facing starter overview, ¬documentation. One short line per setting; the config page carries detail.
 
@@ -76,7 +76,7 @@ Target **Jellyfin 12.x on net10.0**. The 12 packages refuse to restore on net9.0
 
 ## ! Git and releases
 
-- **Never run `git commit`, `git push`, or `gh release create` without the user asking for that action in that moment.** Approving a task ≠ approving publication; approving a *plan that mentions committing* is ¬permission to run it. Staging + reviewing a diff is fine. The user authors every commit.
+- **Never run `git commit`** — the maintainer authors every commit, regardless of approval; approving a task or a *plan that mentions committing* is ¬permission to run it. Prepare the work + a suggested message, then stop. ¬`git add` unless asked. `git push` and `gh release create` need explicit approval in the moment → memory `never-commit-yourself`.
 - **Never bump `AssemblyVersion`/`FileVersion`, edit `manifest.json` versions, or build a release artifact unless told to.** A release is a deliberate act w/ a checklist in `CLAUDE.md`, ¬the natural end of a piece of work. Finished = builds + passes `verify.ps1` + documented, nothing more.
 - Commit messages: subject line + terse bullets, ¬rationale paragraphs. ! **Read `git log` and `git diff` before writing one** — never from memory of the session → *Commit messages* in `CLAUDE.md`. Release notes = bullets only; requirements/install steps live in `README.md`.
 - Files an agent never invents: `manifest.json` version entries (release only), `assy-cli/` payload contents (`build-assy.ps1` only).
@@ -91,6 +91,13 @@ Target **Jellyfin 12.x on net10.0**. The 12 packages refuse to restore on net9.0
 |---|---|
 | `verify.ps1` | Pre-commit gate, above |
 | `check-comments.mjs` | Enforces the comment rule |
+| `configcheck/` | A 1.1.0.0 config file survives being read by the current type — Jellyfin silently wipes settings on any deserialization failure. Run by `verify.ps1` |
+| `check-cli-encoding.ps1` | Whether assy-cli reports a result for a path the ANSI codepage cannot encode (U1) |
+| `check-in-sync.ps1` | Re-runs the engine on a synced subtitle and reports what it still wants to move; ≈0 = correct |
+| `check-vs-embedded.ps1` | Aligns an external subtitle's cue starts against the video's embedded track as ground truth; independent of the engine and the audio check |
+| `check-cue-lead.mjs` | How far ahead of the speech each cue appears, measured off the audio |
+| `asrbench/` | Ranks whisper models on accuracy vs size across a title population (`IDEA-ASR`); dev box only, media read-only |
+| `assy-hooks/` | PyInstaller hook overriding the contrib `webrtcvad` hook that fails the payload build |
 | `build-assy.ps1` | Builds the assy-cli payload, archives it, records it in the lock, regenerates the manifest |
 | `pin-seconv.ps1` | Pins seconv to an upstream asset + records hashes; `-Check` reports a stale pin |
 | `check-payload.ps1` | Verifies payload ↔ lock ↔ generated manifest ↔ uploaded assets agree |
@@ -114,7 +121,7 @@ Measurement harnesses (`verifycheck`, `scorecheck`, `measurecheck`, `synccheck`,
 - **Multi-task request → a visible todo list**, updated every turn. Audit always last.
 - **Report status as a Done / Not done table**, ¬prose. Outstanding and blocked items are always listed, w/ what each is waiting on.
 - **Media lives on a slow SMB share** → ¬recursive scans, one title per media command.
-- Present audit findings w/ location + severity + proposed fix, then **stop** — apply nothing until approved.
+- Audit findings: present, then wait for the maintainer to name what to fix → *Pre-release audit → Findings and fixes* in `CLAUDE.md`.
 - ! **Ask before adding, removing or restyling anything on the config page.** Approving a finding is ¬approving a UI change as its fix — describe what the user would see, and wait. A data-only fix (a corrected count, a new record field) needs no ask; anything visible on screen does. 1.3.0.0 shipped three new status cards this way, off two approved findings.
 - ! **Read the docs on a component before concluding about a defect in it** — `ARCHITECTURE.md`, `AUDIT.md`, the design document. Grep the component and its key type names. **A recorded decision the code now contradicts is itself the finding**, and a stronger one than what the code alone suggests; it is also invisible to anyone reasoning from the code. Twenty-ninth pass D5 was exactly this, and three findings in the same pass were already recorded as accepted.
 - Cite by **stable ID or heading name**, never by position: `RM-SCOPE`, `B21`, `V11`, *Provenance* under *Data Model* — ¬"idea 4", "the third concern", "the item above". Positional refs go wrong silently the moment anything is inserted or reordered, and nothing detects it. Phase numbers are stable IDs; the numbered steps inside a phase are ¬, so cite the phase.

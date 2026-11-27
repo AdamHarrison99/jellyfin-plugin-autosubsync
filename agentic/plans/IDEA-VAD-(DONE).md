@@ -1,14 +1,13 @@
 # IDEA-VAD — investigation record — **IMPLEMENTED**
 
 > Status: **DONE**, 2026-08-18. Everything in the implementation checklist below is in the repo
-> except the items named under *Knowingly left undone*. `verify.ps1` green. ¬committed — the repo
-> rules require explicit approval for that, and none has been given.
+> except the items named under *Knowingly left undone*. `verify.ps1` green. Shipped in 1.5.0.0.
 >
 > **What shipped:** the centred bound (`TypicalLeadMs=170` / `AlignedWithinMs=200`, w/ a raw
 > `DriftWithinMs=500` for differences) · the webrtcvad second pass inside `SyncVerifier`, reached
 > through `ISpeechOnsetSource` → `AssyVadOnsets` → the payload's new `vad` subcommand · `CheckRevision`
 > in `OutcomeStamp()` · the split stretch-refusal messages · the D10 config-page wording · the
-> README's *After updating the plugin* note. Documented in `ARCHITECTURE.md` (`SyncVerifier`,
+> README's *After updating the plugin* note (since removed from the README). Documented in `ARCHITECTURE.md` (`SyncVerifier`,
 > *The payload entry wrapper*, `AssyArgumentBuilder`, `AssyCliRunner`, `PayloadStore`, retroactivity)
 > and `CLAUDE.md` (payload versioning, the `vad` contract, `vadcheck`).
 >
@@ -409,7 +408,7 @@ engine *landed* it, ¬rubber-stamping a large correction. That is the shape a sa
 
 ### ! The fallback also caught the engine BREAKING a file
 
-`Football` (Drake & Josh S02E04): webrtc read the **source** as `Aligned` at **+100 ms**, then read
+`The sitcom episode`: webrtc read the **source** as `Aligned` at **+100 ms**, then read
 the **engine's output** as `Misaligned` at **−775 ms**. The engine took a roughly-fine subtitle and
 moved it 775 ms wrong; the fallback refused the result.
 
@@ -431,7 +430,7 @@ wrong for this question.** The quantity under test is the *centre*, and the prec
 SE(median) ~ 1.253 * sigma / sqrt(n),  sigma ~ IQR/1.349   =>   SE ~ 0.9288 * IQR / sqrt(pairs)
 ```
 
-→ `Grandstand` at IQR **529** over **145** pairs pins its median to **±41 ms**. A sloppily-timed
+→ `the title-B episode` at IQR **529** over **145** pairs pins its median to **±41 ms**. A sloppily-timed
 subtitle with many cues still has a well-determined centre. ! The IQR gate conflates *internal
 consistency* with *measurement precision*; only the second one matters here. Re-gated on
 **SE ≤ 100 ms**, **16 of 20** produced files carry a usable reading.
@@ -448,9 +447,9 @@ consistency* with *measurement precision*; only the second one matters here. Re-
 | abstain & really out — correctly left alone | 0 |
 
 → **5 decisions, 5 correct, 0 wrong.** The four accepts sit at centred **73, 120, 18, 145 ms**; the
-fifth accept (`Reach for the Sky`) is SE ±154 → too noisy to judge either way, ¬counted.
+fifth accept (`a film`) is SE ±154 → too noisy to judge either way, ¬counted.
 
-**The refusal is independently confirmed.** `Football`: the check refused at **−775 ms**; the audio
+**The refusal is independently confirmed.** `The sitcom episode`: the check refused at **−775 ms**; the audio
 says gap **−338 ms**, centred **508 ms**, SE ±93 → the engine really did break that file and the
 fallback really did catch it. ! This is the governing constraint being *enforced*, measured against
 the audio rather than against the check's own opinion.
@@ -498,8 +497,8 @@ Evidence, from the 1137 records currently marked already-aligned:
 - **980 positive vs 117 negative** → 89% one-directional. Sync errors would be symmetric.
   → the typical reading is the display lead, ¬a fault.
 
-W1's recorded check-vs-embedded gaps: MPFC `+495, −906, +125, +100, +26, −37`;
-TNG `+625, +523, +598, +300, +530`. Worst **906 ms**. TNG consistently ~+550, MPFC not → **per-source,
+W1's recorded check-vs-embedded gaps: calibration title B `+495, −906, +125, +100, +26, −37`;
+title D `+625, +523, +598, +300, +530`. Worst **906 ms**. Title D consistently ~+550, title B not → **per-source,
 ¬a constant that can be subtracted.**
 
 ! **These figures are now in doubt as a measure of the CHECK's error** — they were taken against
@@ -564,7 +563,7 @@ detection; it requires knowing how big the other two terms are.
 ### Why this is worth reopening
 
 `AUDIT.md` **W1** rejected subtracting a display lead ∵ the gap looked **per-source, ¬constant**
-(MPFC `+495, −906, +125, +100, +26, −37`; TNG `+625, +523, +598, +300, +530`). That finding is what
+(calibration title B `+495, −906, +125, +100, +26, −37`; title D `+625, +523, +598, +300, +530`). That finding is what
 holds the bound at 500.
 
 ! W1 measured against **embedded tracks**. Every embedded track sampled on this library is a
@@ -798,7 +797,7 @@ six titles that produced a "truth" verdict. A bitmap track carries no readable t
 `check-vs-embedded.ps1` matches cues by **timestamp proximity** (`:28`) and reports the median gap.
 Those timings come from a DVD master, ¬from this video.
 
-The case that broke it, MPFC S03E13 *The British Showbiz Awards*:
+The case that broke it, an episode of calibration title B:
 
 | reference | reading |
 |---|---|
@@ -809,7 +808,7 @@ The case that broke it, MPFC S03E13 *The British Showbiz Awards*:
 
 → The sidecar is **in sync**. The DVD track is the thing that is ~500 ms off.
 `check-vs-embedded` reported the **embedded track's** error and attributed it to the sidecar.
-**webrtc's reading agrees w/ direct audio measurement to within ~35 ms.** Grandstand is a **correct
+**webrtc's reading agrees w/ direct audio measurement to within ~35 ms.** The title-B episode is a **correct
 accept**, ¬a wrong one.
 
 ! → **`truth.mjs` must not be used to judge a check on this library**, and every verdict it produced
@@ -864,10 +863,10 @@ and still applies → a flat sweep still yields no peak, which is this measureme
 
 | title | silence peak | webrtc peak | gap | audio truth |
 |---|---|---|---|---|
-| After the Mold Rush | 0 | 0 | 0 | in sync |
-| **Grandstand** | **−325** | **−250** | **75 → AGREE** | **in sync** (−191..−225) |
+| another episode | 0 | 0 | 0 | in sync |
+| **title-B episode** | **−325** | **−250** | **75 → AGREE** | **in sync** (−191..−225) |
 
-! Note this table reads differently now that O1 is corrected: Grandstand is **in sync**, so the two
+! Note this table reads differently now that O1 is corrected: the title-B episode is **in sync**, so the two
 sources agreeing was **right**, ¬a shared error. The corroboration test therefore produced **no
 counterexample** — but it also produced no discrimination, ∵ every accept in the sample was correct.
 
@@ -914,7 +913,7 @@ in audio**; no count of audio-only detectors separates them.
 - **O1 — ANSWERED.** Is webrtc **right** when it says `Aligned`? Measured twice, against audio:
   - source sidecars, fresh `aligned` sample (n=22): **22 accepts, 22 correct, 0 wrong**;
   - **engine output**, `inconclusive` bucket (n=16 usable): **4 accepts, 4 correct, 0 wrong**, plus
-    **1 refusal independently confirmed correct** (`Football`, engine broke it by 508 ms centred).
+    **1 refusal independently confirmed correct** (`a sitcom episode`, engine broke it by 508 ms centred).
   → **5 of 5 decisions correct on the population the plugin actually writes.** The withdrawn "1
   wrong accept of 4" was an artefact of `dvd_subtitle` reference tracks (see the O1 section).
   ! n is small. The claim this supports is *"no wrong write observed"*, ¬*"wrong writes are
@@ -1035,7 +1034,7 @@ previously-untouched files to the engine. Measured directly:
 | of those, still out | **0** |
 | left completely alone | **14** |
 
-**`The Spanish Inquisition`**: source read **−150 ms** → centred **320 ms**, beyond the measured
+**`A title-B sketch`**: source read **−150 ms** → centred **320 ms**, beyond the measured
 floor (centred p95 = 259) → sent → engine produced **+250 ms** → centred **80 ms**. **A genuine
 correction of a file today's 500 ms bound leaves alone.**
 
@@ -1176,7 +1175,7 @@ predicted from the independent n=49 floor.
 
 - source sidecars, fresh `aligned` sample: **22 accepts / 22 correct / 0 wrong**
 - engine output, `inconclusive` bucket: **4 accepts / 4 correct / 0 wrong**, and **1 refusal
-  independently confirmed correct** — `Football`, where the engine moved a fine subtitle 508 ms
+  independently confirmed correct** — `a sitcom episode`, where the engine moved a fine subtitle 508 ms
   (centred) wrong and the fallback caught it
 - **5 of 5 decisions correct on engine output**, judged against the audio, ¬against the check
 

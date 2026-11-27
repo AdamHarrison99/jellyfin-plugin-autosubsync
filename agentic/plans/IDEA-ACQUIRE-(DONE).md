@@ -1,6 +1,6 @@
-# IDEA-ACQUIRE — download a subtitle, sync it, keep it only if it verifies — **SHAPED, ¬BUILT**
+# IDEA-ACQUIRE — download a subtitle, sync it, keep it only if it verifies — **IMPLEMENTED**
 
-> Status: **discovery complete, five decisions taken w/ the user, nothing built, no code touched.**
+> Status: **DONE — shipped in 1.6.0.0.** Discovery, the five decisions taken w/ the user and the checks below are the record behind what was built.
 > The 10.11.0 API surface below was read out of the shipped `Jellyfin.Controller` assembly by
 > reflection, ¬from memory or from a Jellyfin source tree. *Decisions taken* is settled and is the
 > design; *Pre-implementation checks* are measurements that must happen before any code is written.

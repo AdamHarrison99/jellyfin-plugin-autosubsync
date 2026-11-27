@@ -2,8 +2,7 @@
 
 > Status: **DONE**, 2026-08-19. Everything in the implementation checklist below is in the repo
 > except the items named under *Knowingly left undone*. `verify.ps1` green, audited as the
-> thirty-eighth pass (`T1`). ¬committed — the repo rules require explicit approval and none has
-> been given.
+> thirty-eighth pass (`T1`).
 >
 > **The proposal in one line:** at the stretch guard, where the post-sync verdict is already
 > `Aligned` and a two-window-a-side drift is both measurable and within a new raw bound, release the
@@ -176,7 +175,7 @@ stands and is ¬contradicted here. It says a 2-a-side reading is **¬sufficient 
 error**. This proposal never calls one:
 
 - a spuriously **large** coarse reading → the release condition fails → refuse, exactly as today.
-  Simpsons S01E10 reads −3125 at four windows; under this rule that title's behaviour is unchanged.
+  Calibration title C reads −3125 at four windows; under this rule that title's behaviour is unchanged.
 - a spuriously **small** coarse reading on a genuinely stretched file is the only new risk, and it
   is what Result 1 measures directly: one survivor in 40 at +800, none at −800, +1500, +2500, +5000.
 
@@ -195,12 +194,12 @@ All 24 produced a file. The rescales split two ways: **~53 000 ms** end to end (
 | Inconclusive | 15 | all refused |
 | Misaligned | 3 | all refused |
 
-Released: `The Simpsons S20E05 Dangerous Curves` (coarse drift 50), `Teenage Mutant Leela's Hurdles`
-(−25), `Lesser of Two Evils` (125). Two of the three are genuine 4.3% PAL conversions the check then
+Released: `short title 1` (coarse drift 50), `short title 2`
+(−25), `short title 3` (125). Two of the three are genuine 4.3% PAL conversions the check then
 confirms aligned end to end — the case the guard has been over-refusing.
 
-Refused and correctly so: `A Clockwork Origin` stayed `Misaligned` w/ 2275 ms of drift;
-`Jurassic Bark` and `Spanish Fry` went `Inconclusive` → `Misaligned` post-sync.
+Refused and correctly so: `short title 5` stayed `Misaligned` w/ 2275 ms of drift;
+`short title 6` and `short title 7` went `Inconclusive` → `Misaligned` post-sync.
 
 **Projected field yield: ≈21 of the 169 rows, ≈5% of all 414 refusals.** Modest, and stated as such.
 
@@ -215,11 +214,11 @@ between the two answers.
 
 | title | rule | independent half-drift |
 |---|---|---|
-| Dangerous Curves | RELEASE | **150 ms**, both halves Aligned |
-| Teenage Mutant Leela's Hurdles | RELEASE | **150 ms** |
-| Lesser of Two Evils | RELEASE | **100 ms**, both halves Aligned |
-| When Aliens Attack | refuse | 1050 ms |
-| A Clockwork Origin | refuse | 2450 ms |
+| short title 1 | RELEASE | **150 ms**, both halves Aligned |
+| short title 2 | RELEASE | **150 ms** |
+| short title 3 | RELEASE | **100 ms**, both halves Aligned |
+| short title 4 | refuse | 1050 ms |
+| short title 5 | refuse | 2450 ms |
 
 Nothing the rule releases reads above 150 ms on a measurement that shares no windows-per-half
 assumption w/ it; both titles carrying real drift were refused.
@@ -259,7 +258,7 @@ against the **833 ms** the shipping six-window path already allows.
 
 ### The one survivor, named
 
-`Terry Kitties` reads 125 ms of coarse drift under an 800 ms injected error. Its half-split cannot
+`short title 8` reads 125 ms of coarse drift under an 800 ms injected error. Its half-split cannot
 corroborate either way (early half Misaligned, late half Inconclusive) → at that title's onset
 density no available measurement contradicts the reading. The honest framing: **a six-window title
 w/ the same 800 ms error measures ~480 ms and is released by the code that ships today.** This gate
@@ -396,7 +395,7 @@ so every case below is buildable w/ what the harness has.
 - [x] a four-window title where one half does not fit → coarse drift null → **refused**
       (the fail-closed case — 15 of 40 correct titles land here)
 - [x] ! a title w/ a **large** coarse drift still returns its old verdict — coarse drift may never
-      produce `Misaligned`. This is the S01E10 trap and the single most important case here
+      produce `Misaligned`. This is the title-C trap and the single most important case here
 - [x] a six-window title: `CoarseDriftMs` is null and `DriftMs` governs → proves long titles are
       untouched
 - [x] a six-window plan w/ only four windows read: `CoarseDriftMs` is null → proves the 79-row
@@ -408,9 +407,8 @@ so every case below is buildable w/ what the harness has.
 
 ### E. Calibration
 
-- [x] `.\agentic\tools\verifycheck\calibrate.ps1` over the fixed five (Mad Men S02E06, MPFC S01E02,
-      Simpsons S01E10, TNG S02E02, Twin Peaks FWWM). ! **No verdict, shift, hit count or floor may
-      move.** S01E10 is the four-window title that reads a coarse drift of −3125 — it is the live
+- [x] `.\agentic\tools\verifycheck\calibrate.ps1` over the fixed five (calibration titles A–E). ! **No verdict, shift, hit count or floor may
+      move.** Title C is the four-window title that reads a coarse drift of −3125 — it is the live
       proof that the coarse value is carried and ¬judged.
 - [x] ! Measure from the vaulted fixtures, ¬the library copies (X4).
 
@@ -460,7 +458,7 @@ this change would move rows between the two refusal messages and confound the be
 ## Honest limits
 
 - **One library, one genre.** The safety and recovery sets are heavy w/ 21-minute animation
-  (Simpsons, Futurama, Kids Next Door, King of the Hill). Onset behaviour on live action at four
+  (several animated series). Onset behaviour on live action at four
   windows is ¬separately characterised here.
 - **n=24 for recovery.** The 3/24 rate carries an obvious sampling error; ≈21 rows is an estimate,
   ¬a promise.
@@ -473,7 +471,7 @@ this change would move rows between the two refusal messages and confound the be
 
 ## Rejected alternatives
 
-- **Lower `DriftWindows` 6 → 4.** Simpsons S01E10 reads a coarse drift of −3125 → the change would
+- **Lower `DriftWindows` 6 → 4.** Calibration title C reads a coarse drift of −3125 → the change would
   fabricate a `Misaligned` verdict on a title that is fine, **and** rob it of the VAD second pass,
   which only `Inconclusive` reaches. Rejected on recorded calibration data.
 - **More, shorter windows.** N5: a shorter window holds fewer onsets, which is what stops the check

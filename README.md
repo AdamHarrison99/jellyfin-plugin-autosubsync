@@ -13,7 +13,7 @@ they belong to, using a pinned build of
 - **Removes hearing-impaired tags** — `[door creaks]`, `(SIGHS)`, and speaker labels.
 - **Downloads subtitles for a language you set** — through your own provider plugin(s) (Open Subtitles, Subbuzz, etc, with the ability to add others).
 
-It **does not** talk to the \*arr stack; This plugin is a deliberate, self-contained alternative to Bazarr.
+It **does not** talk to the \*arr stack; This plugin is a deliberate, self-contained alternative to [Bazarr](https://www.bazarr.media).
 
 ## Requirements
 

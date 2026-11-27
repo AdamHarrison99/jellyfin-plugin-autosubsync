@@ -45,7 +45,7 @@ Each of those *manufactures* a subtitle rather than retiming one that exists, wh
 change in what the plugin is. `RM-SCOPE` in the roadmap is where that is argued.
 
 > **`RM-SCOPE` has since been reversed and Phase 10 has shipped, descoped to "nothing exists at
-> all".** The argument below stands and is what the descope answers; `agentic/plans/IDEA-ACQUIRE.md`
+> all".** The argument below stands and is what the descope answers; `agentic/plans/IDEA-ACQUIRE-(DONE).md`
 > is the shaped feature and supersedes the Phase 10 spec.
 
 ---
@@ -133,7 +133,12 @@ This table drives `ReferenceSelector` — see *Sync Strategies*.
 
 ---
 
-## Deployment: the plugin bundles its own `assy-cli`
+## Deployment: the plugin bundles its own `assy-cli` — superseded
+
+> **Superseded.** The payload is no longer bundled in the plugin zip: it is fetched on first run and
+> verified against a compiled-in hash (*Payload delivery — fetch on first run*, Phase 11). The
+> vendored-in-the-plugin-folder mechanics below are the original reasoning, kept as history; the
+> single pinned build and the absence of an executable-path setting still hold.
 
 Jellyfin ships as a .NET server; `assy-cli` is a Python tool. Neither the official Jellyfin image
 nor the LinuxServer image has Python or `assy` preinstalled, and asking every admin to install it
@@ -950,7 +955,7 @@ scope `RM-ORDER` names below. Build order for the rest is **8 → 9**, forced ra
 > **SUPERSEDED.** The user reversed this. The plugin does contact providers, through the provider
 > plugins the admin has already installed and credentialled — it ships no credential store and no
 > provider client of its own. Everything below stays as the argument the reversal had to answer,
-> and `agentic/plans/IDEA-ACQUIRE.md` is where it is answered: the feature acts **only** where a
+> and `agentic/plans/IDEA-ACQUIRE-(DONE).md` is where it is answered: the feature acts **only** where a
 > wanted language has nothing at all, and keeps a candidate **only** where the plugin's own audio
 > check confirms it against the video. The Bazarr race in the paragraph below is what the
 > nothing-at-all scope removes — two tools cannot race over a gap that stops existing the moment
@@ -1526,7 +1531,7 @@ Settle when the stage is built.
 
 ### Phase 10 spec — download missing subtitles (`Acquire` stage) — WITHDRAWN, then shipped descoped
 
-> **SUPERSEDED by `agentic/plans/IDEA-ACQUIRE.md`**, which is the shaped feature and the only
+> **SUPERSEDED by `agentic/plans/IDEA-ACQUIRE-(DONE).md`**, which is the shaped feature and the only
 > description of what was built. Read it instead of this spec; the numbered steps 34–40 below are
 > retired and were not the shape that shipped.
 >
@@ -1575,7 +1580,7 @@ clean `.srt` sidecars, never touching muxed subs. **The upgrade rule is blocked 
 
 ## Implementation Order
 
-### Phase 1 — Skeleton (this commit)
+### Phase 1 — Skeleton (built; the "this commit" framing is superseded)
 1. `.csproj`, `Plugin.cs`, `build.yaml`, `manifest.json`, `.gitignore`, `LICENSE`
 2. `PluginConfiguration.cs` with every setting and its default
 3. `PluginServiceRegistrator.cs` wiring
@@ -1672,7 +1677,7 @@ Depends on Phase 8: the SeConv payload *is* the implementation. No stripper is w
     admin to tune two knobs whose failure mode is silent damage to their subtitles, with no way to
     preview the result. The single on/off switch stays; the detector decides the rest.
 
-### Phase 10 — Download missing subtitles (`Acquire`) — retired; shipped per `IDEA-ACQUIRE.md`
+### Phase 10 — Download missing subtitles (`Acquire`) — retired; shipped per `IDEA-ACQUIRE-(DONE).md`
 
 > Steps 34–40 stay retired. The feature that shipped shares none of their shape: no credential
 > store, no provider client, no persisted daily counter (`QuotaLimiter` was never built), and no

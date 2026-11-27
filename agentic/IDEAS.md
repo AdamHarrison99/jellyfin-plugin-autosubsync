@@ -110,8 +110,8 @@ a pre-sync verdict from a new detector can *subtract* writes rather than only ad
 two halves are ¬equally valuable:
 
 - **Onsets — real, but the gain is over `webrtcvad`, ¬over `silencedetect`.** The second pass
-  already shipped: `AssyVadOnsets` settles Monty Python and still reaches no verdict on Mad Men or
-  The Simpsons. So the open question is narrow — does a recognition model beat `webrtcvad` on that
+  already shipped: `AssyVadOnsets` settles calibration title B and still reaches no verdict on titles A or
+  C. So the open question is narrow — does a recognition model beat `webrtcvad` on that
   residual? Plausible ∵ a lightweight detector degrades over a laugh bed and score where an ASR
   encoder does not, but **unmeasured**, and `IDEA-VAD` already names the test that would settle it.
   ! The cost is the objection: a 4–16 × 90 s plan is 6–24 minutes of audio to transcribe against
@@ -221,10 +221,10 @@ V10 reached the same root cause from opposite directions — these mixes carry n
 lines, so no level threshold and no onset detector isolates speech.
 
 **What makes this worth an entry rather than another threshold attempt**: `ffsubsync` already
-carries a trained VAD, and V11 showed it sees what we cannot — Simpsons S01E10, which our check
+carries a trained VAD, and V11 showed it sees what we cannot — calibration title C, which our check
 cannot measure at any threshold by either method, separates 11× on the engine's score. The detector
 exists and works on exactly the titles that defeat us. What we cannot do is *use* it: the engine
-reports only its verdict on **its own** alignment, and V11's Futurama S01E04 row is the proof that
+reports only its verdict on **its own** alignment, and V11's animated-series row is the proof that
 this is not a substitute — 49.5 a second, inside the honest range, while applying a bogus PAL
 stretch. A high score is the engine agreeing with itself. See Z3, raised and refused a second time
 at the twenty-seventh pass.
@@ -319,7 +319,7 @@ list as open work.
 The three features that used to be in this file — OCR of image-based subtitles, SDH stripping, and
 subtitle downloading — have been rolled into the design document as
 [*Roadmap: the staged pipeline*](../JellyfinPlugin-AutoSubSync%20plan.md), with specs, cross-cutting
-design, and numbered implementation steps as Phases 8–10. They outgrew a scratch list: they share a
+design, and numbered implementation steps as Phases 8–10, and have since been built. They outgrew a scratch list: they share a
 data model, a queue, and a rollback contract, and specifying them apart from the plan produced
 three incompatible answers to the same questions.
 
