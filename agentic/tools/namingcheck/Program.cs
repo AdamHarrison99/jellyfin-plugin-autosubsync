@@ -152,7 +152,7 @@ internal static class Program
         }
     }
 
-    // "Sandakan No. 8" carries two zh streams in one index: same language, same flags, one payload.
+    // A DVD film carries two zh streams in one index: same language, same flags, one payload.
     private static void VobSubStreamsOfOneIndexGetDistinctNames()
     {
         var first = Build("zh", variant: SubtitleDiscoveryService.VariantFor(VobSubTarget(1)));

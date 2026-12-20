@@ -43,8 +43,8 @@
 Would a voice-activity detector reduce the number of failed syncs, **without** breaking any
 subtitle that is already correctly synced?
 
-Binding constraint, from the user, verbatim: *"It is not acceptable to take a sub that is already
-correctly synced and break it's sync."*
+Binding constraint: **no regressions.** A file whose timing is right before a scan has to be right
+after it, whatever recovery that costs.
 
 Field population, from the status panel on the live server (`\\<server>\Jellyfin\Server\log`,
 records copied to scratch):
@@ -64,9 +64,8 @@ and `sweep.mjs` re-checks the hash per title so it stays true.
 
 ## The governing constraint
 
-! **User, verbatim and binding:**
-> *"The plugin must not write a badly synced sub (to the best of our ability to measure) when
-> 'Only sync when audio check is conclusive' is enabled, period."*
+! **Binding:** while `RequireAudioConfirmation` is on, zero mistimed files may be written, as far as
+the checks can tell. There are no exceptions to trade against.
 
 → This outranks recovery yield. A design that recovers 33 files and writes one badly-synced subtitle
 **fails**, and the correct response is to ship less, ¬to argue the rate is low.

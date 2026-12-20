@@ -328,6 +328,43 @@ something genuinely unshaped. Once a feature has a data model or touches an exis
 is a plan section, not an idea — keeping it here means the plan silently stops describing the
 system.
 
+## `IDEA-SECTIONS` — find the cuts inside an episode and mend them, only where two methods agree
+
+> **Shaped → `agentic/plans/IDEA-SECTIONS.md`.** That file carries the findings, the decisions
+> (`SE-D1`–`SE-D6`), the tiered trigger, the cost arithmetic and the pre-implementation checks. Read it
+> before adding to this entry. ! It is ¬to be built before `IDEA-ASR`: it has no speech source of
+> its own (`SE-D2`).
+
+The audio check fits one global shift and compares the halves of the runtime, so a subtitle that is
+right for most of an episode but jumps at a cut or an edit passes it. The idea: measure every line
+against the speech, find the sections, size each section from the audio, and move a section only
+when the speech and the audio agree on it. Keep the mended copy only when a re-measure finds one
+section and the audio check is at least as good as the original and better on at least one measure.
+A mend that fails that test is thrown away, and the subtitle is replaced by download instead.
+
+## `IDEA-SCOPE` — per library: all, none, or only the titles the user picks
+
+> **Shaped → `agentic/plans/IDEA-SCOPE.md`.** That file carries what the code establishes
+> (`SC-F1`–`SC-F5`), the decisions (`SC-D1`–`SC-D3`), the storage shape and the pre-implementation
+> checks. Read it before adding to this entry.
+
+Scope is one tick per library today. The idea: each library is set to *all*, *none* or *select*, and
+select processes only the series and movies the user chose. Whether a title added later joins a
+select library automatically is a setting. A choice that goes missing leaves the title alone, ¬the
+other way round.
+
+## `IDEA-PEAK` — check one random episode of a season and assume the rest are in sync
+
+> **Shaped → `agentic/plans/IDEA-PEAK.md`.** That file carries what the code establishes
+> (`PK-F1`–`PK-F7`), the decisions (`PK-D1`–`PK-D3`), the odds behind one draw and the
+> pre-implementation checks. Read it before adding to this entry. ! It is ¬to be built before
+> `PK-P1` measures how uniform real seasons are: the whole premise rests on that.
+
+A full scan checks every episode. The idea: with Peak enabled, check one random episode per season,
+and where it is in sync, skip the rest of that season. Anything else and the season is processed as
+today. One episode with other work pending rules Peak out for its whole season, and an assumed episode
+is never reported as a measured one.
+
 ## Conventions
 
 - **Cite by stable ID, never by position.** `RM-SCOPE`, `IDEA-SOMETHING`, `B21` — not "idea 4" or

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 // Exercises the real VobSubIndex.cs, linked by the csproj.
 //
-// The case that produced it: "Gravity 2013 1080p BluRay multi-subs" carries 24 language streams in
+// The case that produced it: a 1080p BluRay film w/ multi-subs carries 24 language streams in
 // one .idx, seconv OCRs all 21,123 images of them, and the 20-minute budget kills it every time.
 // Splitting the index to one stream takes English to 1,003 images. See agentic/AUDIT.md, Z4.
 //

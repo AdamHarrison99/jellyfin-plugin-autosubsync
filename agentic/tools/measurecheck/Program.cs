@@ -128,7 +128,7 @@ Check("a dropped leading marker cue is not read as a shift", () =>
     return Near(change.ConstantMs, 0, 120) ? null : Saw(change);
 });
 
-Check("Atlantis: a marker plus a real shift reports only the real shift", () =>
+Check("a marker plus a real shift reports only the real shift", () =>
 {
     var withMarker = new List<(long, string)> { (41, "25.000") };
     withMarker.AddRange(dialogue);

@@ -155,7 +155,9 @@ public class FullLibrarySyncTask : IScheduledTask
 
         // ! Only a scan that reached the end may do this. Scope is re-resolved; an item added
         //   mid-scan is live and the snapshot predates it.
-        _reconciler.MarkOutOfScope(_scopeResolver.GetItemsInScope(config).Select(i => i.Id));
+        _reconciler.MarkOutOfScope(
+            _scopeResolver.GetItemsInScope(config).Select(i => i.Id),
+            anyLibraryEnabled: config.EnabledLibraryIds.Length > 0);
 
         Prune();
         _store.Flush();

@@ -55,10 +55,8 @@ On a four-window title the check **can never** measure drift — `Score` only co
 
 Can that bucket be reduced **without** writing a badly synced subtitle?
 
-Binding constraint, from the user, verbatim:
-
-> The plugin must not write a badly synced sub (to the best of our ability to measure) when
-> 'Only sync when audio check is conclusive' is enabled, period.
+Binding constraint: while `RequireAudioConfirmation` is on, zero mistimed files may be written, as far
+as the checks can tell. There are no exceptions to trade against.
 
 ## The population
 

@@ -9,7 +9,7 @@
 // Mutation: gate the coarse drift on windows read rather than windows planned. A six-window plan
 // with only four windows read then fits three windows a side over sparse onsets and carries it.
 //
-// Mutation: let the coarse drift reach the drift-Misaligned branch. Simpsons S01E10 reads -3125 at
+// Mutation: let the coarse drift reach the drift-Misaligned branch. Title C S01E10 reads -3125 at
 // four windows and would be called misaligned, and would also lose the voice-detection second pass.
 //
 // Given media it runs the real check instead:
@@ -497,7 +497,7 @@ Check("a four-window title whose late half supplied nothing is refused, not rele
         : $"coarse {result.CoarseDriftMs}, scored {result.Verdict} at {result.BestShiftMs}";
 });
 
-// ! The coarse reading may never produce a verdict. This is the Simpsons S01E10 case.
+// ! The coarse reading may never produce a verdict. This is the Title C S01E10 case.
 Check("a large coarse drift leaves an aligned title aligned and releases nothing", () =>
 {
     var starts = CuesOver(Minutes(16), 400);

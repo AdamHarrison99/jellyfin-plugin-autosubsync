@@ -25,6 +25,9 @@
 //
 // Mutation: make Downloaded true without testing the file. A download the user deleted then stays
 // on the card while the language it was bought for is empty again.
+//
+// Mutation: make MarkOutOfScope return on any empty scope. A user who turns every library off then
+// keeps every old count. Never returning is the other direction: an unmounted share blanks the panel.
 
 using Jellyfin.Plugin.AutoSubSync;
 using Jellyfin.Plugin.AutoSubSync.Data;
@@ -288,7 +291,7 @@ Check("an item outside the enabled libraries stops counting", () =>
     store.Upsert(visible);
     store.Upsert(hidden);
 
-    reconciler.MarkOutOfScope([itemId]);
+    reconciler.MarkOutOfScope([itemId], anyLibraryEnabled: true);
 
     if (store.GetById(hidden.Id) is not { Stale: true })
     {
@@ -296,6 +299,38 @@ Check("an item outside the enabled libraries stops counting", () =>
     }
 
     return store.GetById(visible.Id) is { Stale: false } ? null : "a visited item was marked stale";
+});
+
+Check("turning every library off stops every row counting, and keeps the backups", () =>
+{
+    var (reconciler, store, _) = Build();
+    var plain = Record("ext:movie.eng.srt", SyncStatus.Synced);
+    var backed = Record("ext:other.eng.srt", SyncStatus.Synced);
+    backed.BackupPath = Path.Combine(media, "backup.srt");
+    store.Upsert(plain);
+    store.Upsert(backed);
+
+    reconciler.MarkOutOfScope([], anyLibraryEnabled: false);
+
+    if (store.GetById(plain.Id) is not { Stale: true })
+    {
+        return "a row is still counted with no library enabled";
+    }
+
+    return store.GetById(backed.Id) is { Stale: true, BackupPath: not null }
+        ? null
+        : "the row pointing at a backup was lost or is still counted";
+});
+
+Check("an enabled library that could not be read marks nothing", () =>
+{
+    var (reconciler, store, _) = Build();
+    var record = Record("ext:movie.eng.srt", SyncStatus.Synced);
+    store.Upsert(record);
+
+    reconciler.MarkOutOfScope([], anyLibraryEnabled: true);
+
+    return store.GetById(record.Id) is { Stale: false } ? null : "an unreadable library blanked the panel";
 });
 
 Check("a stale row is not reopened by retry", () =>
@@ -639,7 +674,7 @@ Check("a download in a library that left scope stops counting", () =>
     var record = Bought("eng", WriteFile("Movie (2011).eng.2.autosubsync.srt"));
     store.Upsert(record);
 
-    reconciler.MarkOutOfScope([Guid.NewGuid()]);
+    reconciler.MarkOutOfScope([Guid.NewGuid()], anyLibraryEnabled: true);
 
     var after = store.GetById(record.Id);
     if (after is null)

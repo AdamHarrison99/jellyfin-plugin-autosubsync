@@ -27,7 +27,7 @@ is **the plugin's existing check used as the gate on someone else's downloader.*
 
 Binding rule, carried unchanged from `IDEA-VAD` and from invariant ① in `CLAUDE.md`:
 
-> The plugin must not write a badly synced subtitle when audio confirmation is on, period.
+> While `RequireAudioConfirmation` is on, zero mistimed files may be written, as far as the checks can tell.
 
 → For acquisition that rule reads: **a downloaded file the check cannot confirm never reaches the
 library.** Recovery yield is subordinate to it.
@@ -60,7 +60,7 @@ edit (`AQ-F5`).
 **Z1 (`AUDIT.md`, `[R]`): a successful sync is ¬evidence of a correct match.** `ffsubsync` picks its
 rate from a fixed list of standard ratios, so *every* output lands on one — including output
 produced from a different show's subtitle. **Z3, raised and refused twice**: the engine's own score
-is a statement about its agreement w/ itself; `IDEA-VAD`'s Futurama row scored 49.5 a second, inside
+is a statement about its agreement w/ itself; `IDEA-VAD`'s Series F row scored 49.5 a second, inside
 the honest range, while applying a bogus PAL stretch.
 
 → Neither the engine's exit code, nor its score, nor "the file parses" can separate a right match

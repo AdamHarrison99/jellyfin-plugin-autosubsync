@@ -53,14 +53,14 @@ static string Describe(OcrReading r)
 // Real subtitles nobody OCR'd. None may ever be called noise.
 var real = new[]
 {
-    "madmen-s02e06", "mpfc-s01e02", "simpsons-s01e10", "tng-s02e02", "twinpeaks-fwwm"
+    "title-a-s02e06", "title-b-s01e02", "title-c-s01e10", "title-d-s02e02", "title-e"
 };
 
 // What the converter's default produced. Both are unusable and must be refused.
-var noise = new[] { "gravity-isolate-on", "sandakan-isolate-on" };
+var noise = new[] { "film-r-isolate-on", "film-s-isolate-on" };
 
 // The same two streams read with colour isolation off. Imperfect, but words.
-var usable = new[] { "gravity-isolate-off", "sandakan-isolate-off" };
+var usable = new[] { "film-r-isolate-off", "film-s-isolate-off" };
 
 Console.WriteLine();
 

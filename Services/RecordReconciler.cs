@@ -104,13 +104,13 @@ public class RecordReconciler
            && File.Exists(path);
 
     // Records for items outside the enabled libraries.
-    public void MarkOutOfScope(IEnumerable<Guid> inScope)
+    public void MarkOutOfScope(IEnumerable<Guid> inScope, bool anyLibraryEnabled)
     {
         var seen = new HashSet<Guid>(inScope);
 
-        // ! An empty scope has measured nothing. Marking on it blanks the panel over an
-        //   unmounted share or a library that has not finished loading.
-        if (seen.Count == 0)
+        // ! Enabled but empty has measured nothing: an unmounted share, or a library still
+        //   loading. Only a scope the settings emptied may mark every row.
+        if (seen.Count == 0 && anyLibraryEnabled)
         {
             return;
         }

@@ -21,13 +21,20 @@
 //   - ExhaustedStage filing on Sync                        -> a failed sync is reported for an item never synced
 //   - FingerprintMatches dropping the interior half       -> a sync taken from a hollow file sticks
 //   - InteriorUnchanged reading a null middle hash as changed -> every row written before it re-syncs
+//   - IsInScope dropping File.Exists                       -> a missing file is offered to the pipeline
+//   - IsInScope dropping the library test                  -> an unticked library is written to
 
 using System.Globalization;
+using System.Reflection;
 using Jellyfin.Plugin.AutoSubSync.Configuration;
 using Jellyfin.Plugin.AutoSubSync.Data;
 using Jellyfin.Plugin.AutoSubSync.Models;
 using Jellyfin.Plugin.AutoSubSync.Services;
 using Jellyfin.Plugin.AutoSubSync.Subtitles;
+using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Entities;
+using Microsoft.Extensions.Logging.Abstractions;
 
 var failures = 0;
 var root = Path.Combine(Path.GetTempPath(), "orchestratorcheck-" + Guid.NewGuid().ToString("N"));
@@ -53,8 +60,46 @@ Console.WriteLine();
 Console.WriteLine(failures == 0 ? "orchestratorcheck: all cases pass" : $"orchestratorcheck: {failures} failed");
 return failures == 0 ? 0 : 1;
 
+void Scope()
+{
+    Console.WriteLine("Which items may the plugin touch?");
+
+    var ticked = Guid.NewGuid();
+    var unticked = Guid.NewGuid();
+    var tickedRoot = Path.Combine(root, "movies");
+    var untickedRoot = Path.Combine(root, "movies-4k");
+    Directory.CreateDirectory(tickedRoot);
+    Directory.CreateDirectory(untickedRoot);
+    File.WriteAllText(Path.Combine(tickedRoot, "a.mkv"), "x");
+    File.WriteAllText(Path.Combine(untickedRoot, "a.mkv"), "x");
+
+    var manager = DispatchProxy.Create<ILibraryManager, FoldersOnly>();
+    ((FoldersOnly)(object)manager).Folders =
+    [
+        new VirtualFolderInfo { ItemId = ticked.ToString("N"), Locations = [tickedRoot] },
+        new VirtualFolderInfo { ItemId = unticked.ToString("N"), Locations = [untickedRoot] }
+    ];
+
+    var resolver = new LibraryScopeResolver(manager, NullLogger<LibraryScopeResolver>.Instance);
+
+    string? Expect(bool inScope, string? path, params Guid[] enabled)
+        => resolver.IsInScope(new Movie { Path = path }, new PluginConfiguration { EnabledLibraryIds = enabled }) == inScope
+            ? null
+            : inScope ? "it was left out" : "it was let in";
+
+    Check("a file in an enabled library is in", () => Expect(true, Path.Combine(tickedRoot, "a.mkv"), ticked));
+    Check("a file in another library is out", () => Expect(false, Path.Combine(untickedRoot, "a.mkv"), ticked));
+    Check("a file missing from disk is out", () => Expect(false, Path.Combine(tickedRoot, "gone.mkv"), ticked));
+    Check("a file in no library is out", () => Expect(false, Path.Combine(root, "a.mkv"), ticked));
+    Check("an item with no path is out", () => Expect(false, null, ticked));
+    Check("nothing enabled means nothing is in", () => Expect(false, Path.Combine(tickedRoot, "a.mkv")));
+}
+
 void Run()
 {
+    Scope();
+
+    Console.WriteLine();
     Console.WriteLine("Is this row still ours?");
 
     Check("a retimed row whose file is untouched is still ours", () =>
@@ -1133,4 +1178,15 @@ void Check(string name, Func<string?> run)
 
     Console.WriteLine($"  FAIL  {name}: {failure}");
     failures++;
+}
+
+// Answers the one call the scope test makes; anything else is a change worth noticing.
+public class FoldersOnly : DispatchProxy
+{
+    public List<VirtualFolderInfo> Folders { get; set; } = [];
+
+    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        => targetMethod?.Name == nameof(ILibraryManager.GetVirtualFolders)
+            ? Folders
+            : throw new NotSupportedException(targetMethod?.Name);
 }

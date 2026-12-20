@@ -14,7 +14,7 @@
 // ! WHY THIS EXISTS. `truth.mjs` wraps `check-vs-embedded.ps1`, which compares the sidecar against
 //   the video's embedded track. On this library **every** embedded track sampled was `dvd_subtitle`
 //   — a DVD VobSub bitmap, matched by timestamp proximity ∵ it carries no readable text. Those
-//   timings come from a different master. On MPFC S03E13 that harness reported the sidecar "OUT by
+//   timings come from a different master. On Title B S03E13 that harness reported the sidecar "OUT by
 //   -505 ms" while the sidecar's first cue sits **25 ms** from the real speech onset: it was
 //   reporting the EMBEDDED track's error and attributing it to the sidecar. Every verdict `truth.mjs`
 //   produced on this library is unsafe → ¬use it to judge a check.

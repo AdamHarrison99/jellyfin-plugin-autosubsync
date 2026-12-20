@@ -168,9 +168,9 @@ void RunSdhChecks()
         // Tolerating the OCR l must not open the label rule to ordinary lowercase.
         "All lies: he never came.",
 
-        // Arabic parenthesizes proper nouns. These are Charlie and Winston, not sound effects.
-        "(تشارلي)",
-        "\"والسيد والسيدة (ريتشموند) من \"سانت لويس"
+        // Arabic parenthesizes proper nouns. These are invented names, not sound effects.
+        "(سمير)",
+        "\"والسيد والسيدة (منصور) من \"المدينة"
     };
 
     foreach (var cue in clean)
@@ -183,7 +183,7 @@ void RunSdhChecks()
         .ToList();
     Check("600 plain + 60 effects is SDH", SdhDetector.Analyze(sdhTrack).IsHearingImpaired, true);
 
-    // The ratio a real lightly-annotated track measures at, taken from Batman: The Movie.
+    // The ratio a real lightly-annotated track measures at, taken from a live-action film.
     var sparse = Enumerable.Repeat("Ordinary dialogue.", 874)
         .Concat(Enumerable.Repeat("[a door creaks]", 59))
         .ToList();

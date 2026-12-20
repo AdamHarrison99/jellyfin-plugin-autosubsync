@@ -4,7 +4,7 @@
 #   .\calibrate.ps1                       # the shipping check only
 #   .\calibrate.ps1 -Mode correlate       # plus the envelope-correlation prototype
 #   .\calibrate.ps1 -Mode flux            # plus spectral-flux onsets
-#   .\calibrate.ps1 -Only 'Twin Peaks'    # one case
+#   .\calibrate.ps1 -Only 'Title E'    # one case
 #   .\calibrate.ps1 -Vault                # record the current fixtures as the reference
 #
 # Every case runs twice: as shipped, and with a known 1500ms displacement that the check has to
@@ -50,11 +50,11 @@ else {
 }
 
 $cases = @(
-    @{ Id = 'madmen-s02e06';   Name = 'Mad Men S02E06 — unmeasurable, mean -26dB' }
-    @{ Id = 'mpfc-s01e02';     Name = 'MPFC S01E02 — unmeasurable, continuous score' }
-    @{ Id = 'simpsons-s01e10'; Name = 'The Simpsons S01E10 — unmeasurable, laugh bed' }
-    @{ Id = 'tng-s02e02';      Name = 'TNG S02E02 — control, measurable, genuinely 1400ms off' }
-    @{ Id = 'twinpeaks-fwwm';  Name = 'Twin Peaks FWWM — control, the strongest title available' }
+    @{ Id = 'title-a-s02e06';   Name = 'Title A S02E06 — unmeasurable, mean -26dB' }
+    @{ Id = 'title-b-s01e02';     Name = 'Title B S01E02 — unmeasurable, continuous score' }
+    @{ Id = 'title-c-s01e10'; Name = 'Title C S01E10 — unmeasurable, laugh bed' }
+    @{ Id = 'title-d-s02e02';      Name = 'Title D S02E02 — control, measurable, genuinely 1400ms off' }
+    @{ Id = 'title-e';  Name = 'Title E — control, the strongest title available' }
 ) | ForEach-Object {
     $entry = $paths[$_.Id]
     $_.Video = if ($entry) { $entry.Video } else { $null }

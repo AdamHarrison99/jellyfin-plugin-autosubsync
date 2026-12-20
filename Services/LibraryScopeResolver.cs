@@ -44,20 +44,20 @@ public class LibraryScopeResolver
 
     private bool IsInScope(BaseItem item, PluginConfiguration config, IReadOnlyList<VirtualFolderInfo>? folders)
     {
-        // Excludes stubs, .strm entries, and unmounted storage.
-        if (string.IsNullOrEmpty(item.Path) || !File.Exists(item.Path))
-        {
-            return false;
-        }
-
         // ! Empty means none, never all.
-        if (config.EnabledLibraryIds.Length == 0)
+        if (string.IsNullOrEmpty(item.Path) || config.EnabledLibraryIds.Length == 0)
         {
             return false;
         }
 
-        var libraryId = GetLibraryId(item, folders);
-        return libraryId is not null && config.EnabledLibraryIds.Contains(libraryId.Value);
+        if (GetLibraryId(item, folders) is not { } libraryId
+            || !config.EnabledLibraryIds.Contains(libraryId))
+        {
+            return false;
+        }
+
+        // ! Last: it reads the disk. Excludes stubs, .strm entries, and unmounted storage.
+        return File.Exists(item.Path);
     }
 
     public Guid? GetLibraryId(BaseItem item, IReadOnlyList<VirtualFolderInfo>? folders = null)

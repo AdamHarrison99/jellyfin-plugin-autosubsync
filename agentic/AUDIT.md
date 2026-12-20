@@ -4,10 +4,31 @@ Findings from pre-release audits, per the checklist in `CLAUDE.md`. Recorded so 
 
 > Key: `→` leads to / therefore · `∵` because · `¬` not · `!` trap · `w/` with · `≈` about.
 > Status: **[F]** fixed + shipped · **[O]** open · **[A]** accepted, deliberate · **[R]** measured and rejected.
-> Finding IDs are `<letter><n>`, one letter per pass, and a letter is never reused — `H1` means one thing forever. **Used: A B C D E F G H J K L M N P Q R S T U V W X Y Z AA AB AC AD AE AF AG AH AJ AK AL AM AN AP AQ AR. Take the next pass's from `AS`.** ! `I` and `O` are held back ∵ `I1`/`O1` read as `11`/`01`; when the pool runs out, go to `AA`, ¬to those.
+> Finding IDs are `<letter><n>`, one letter per pass, and a letter is never reused — `H1` means one thing forever. **Used: A B C D E F G H J K L M N P Q R S T U V W X Y Z AA AB AC AD AE AF AG AH AJ AK AL AM AN AP AQ AR AS. Take the next pass's from `AT`.** ! `I` and `O` are held back ∵ `I1`/`O1` read as `11`/`01`; when the pool runs out, go to `AA`, ¬to those.
 > Newest first. ! Passes before the fifteenth are collapsed to one line per finding — the code and `ARCHITECTURE.md` carry what shipped. What survives here is *why* something is the way it is, and what must ¬be re-flagged.
 
 ---
+
+## 2026-12-20 (fifty-sixth pass) — three shaped plans, and what the personal-data sweep cannot grep
+
+Scope: **the uncommitted documentation change** — `IDEAS.md`, `plans/IDEA-SECTIONS.md`, `plans/IDEA-SCOPE.md`, `plans/IDEA-PEAK.md` — read against the source each plan cites, plus **item ⑪ over the whole tree**, untracked files included. ! ¬a release gate: no shipped source is in the change, so ①–⑩ were ¬re-run.
+
+| # | Where | Defect | Sev | Status |
+| --- | --- | --- | --- | --- |
+| AS1 | `plans/IDEA-SHORT-DRIFT-(DONE).md` *The question*, `plans/IDEA-VAD-(DONE).md` *The question* and *The governing constraint* | **Three verbatim quotations of the user are published.** The same class AQ1 fixed in `IDEA-ASR.md`, on the never-publish list. Restated in the plans' own words, as were two more the fix turned up: a near-copy in `plans/IDEA-ACQUIRE-(DONE).md` and a fragment in `ARCHITECTURE.md` | Med | **[F]** |
+| AS2 | `AUDIT.md`, `verifycheck/calibrate.ps1`, `verifycheck/fixtures/fixtures.json`, `verifycheck/Program.cs`, `namingcheck/Program.cs`, `plans/IDEA-ACQUIRE-(DONE).md` | **Library titles are named throughout**, where `ARCHITECTURE.md` already uses neutral names. AD1 and AQ4 removed single instances of this class. Neutral names everywhere, and the long lists reduced to what kind of titles they held. ! **The calibration IDs changed too**, ∵ they spelled the titles: `title-a-s02e06` · `title-b-s01e02` · `title-c-s01e10` · `title-d-s02e02` · `title-e`. A `calibrate.local.json` on any machine needs the same IDs or its cases report *not reachable*. Character names quoted from a real subtitle went with them (`ARCHITECTURE.md`, `subcheck`) | Med | **[F]** |
+| AS3 | `RecordReconciler.MarkOutOfScope` | **Turning every library off leaves every old row on the cards.** G4's guard returns on an empty scope, which is also what *nothing is enabled* produces → the counts describe libraries no longer processed, for as long as nothing is enabled. `MarkOutOfScope` takes `anyLibraryEnabled`, and G4's return applies only when one is. Two `stalecheck` cases, one per direction | Med | **[F]** |
+| AS4 | `LibraryScopeResolver.IsInScope` | **`File.Exists` runs ahead of the library test** → every movie and episode on the server is statted twice per full scan, in scope or not. The stat is last; the result is the same. Nothing covered this test before: six `orchestratorcheck` cases now do. ! They prove the answer, ¬the order, which is held by inspection | Low | **[F]** |
+| AS5 | `plans/IDEA-SCOPE.md`, *Storage* / *New titles* | **A lost list fails open in automatic mode.** `Normalize()` turns a null `ItemIds` into an empty one, and there an empty ignore-list means *process everything*, against the plan's own governing constraint. A null list now drops the library to None, and the planned property has no initializer, ∵ one would make a missing list look explicit | Low | **[F]** |
+| AS6 | `plans/IDEA-PEAK.md`, *The season plan* / *Later scans* | **Two rules contradict.** A lost peek draws a new one, but a season holding any current measured row is ineligible for a peek, and an episode w/ other work leaves exactly such a row. Ended assumptions now reopen the season whatever measured rows it holds; a past `Synced` or `Failed` row still rules it out | Low | **[F]** |
+| AS7 | `plans/IDEA-PEAK.md`, *Later scans* / *Cost* | **The fingerprint of an assumed episode is under-costed.** It is stated as one partial hash, the price of a repeat scan. `CaptureFingerprint` also reads `InteriorProbe`'s 24 samples the first time. Stated in the plan, and added to what `PK-P2` measures | Low | **[F]** |
+| AS8 | `plans/IDEA-SECTIONS.md`, `SE-F11` | **The yield does ¬add up.** Ten mends are reported as three kept and five thrown away; two have no outcome. Restated: the two are named as unrecorded and the yield reads *at least* 3 of 12. Their real outcomes are ¬recovered | Low | **[F]** |
+| AS9 | `plans/IDEA-SECTIONS.md`, *Cost* | **The worst-case row is labelled two baselines and sums roughly to one.** Its own rows give ≈16.7 / 6.0 min w/ one baseline and ≈21.7 / 7.8 w/ two, against ≈17–18 / 6 stated. Both rows are given now, and the figures derived from the old one follow | Low | **[F]** |
+| AS10 | `plans/IDEA-SECTIONS.md`, *Cost* and *Honest limits* | **A citation and a count are stale.** `AS-F-cost` is defined nowhere in `IDEA-ASR.md`; *kept on 1 of the 3 trial episodes* predates `SE-F11`, where episode B is kept as well. The citation names the real table and the count follows `SE-F11` | Low | **[F]** |
+
+**The sweep.** All five documented patterns plus three for account names, keys and the private `10.` range: 54 drive-letter and 4 UNC hits, every one a regex literal, a standard install path or a synthetic fixture; **0** on the rest. The local-path files are still ignored. ! AS1 and AS2 are both in the half no pattern sees, and both had been passed over since they were written. ! **Fixed in the tree, ¬in the history**: every earlier commit of the public repo still carries both.
+
+**Checked and sound.** Every `SE-`, `SC-` and `PK-` ID cited in the new files is defined. `BackupVault.Store` takes the label `IDEA-SECTIONS` relies on, the acquirer holds no content comparison before `judge`, the keeper is ranked by creation time, and a repeat scan skips a set-aside row neither as current nor as exhausted.
 
 ## 2026-09-22 (fifty-fifth pass) — a download bought for a file Jellyfin had not read yet
 
@@ -535,8 +556,8 @@ Scope: the whole `IDEA-SHORT-DRIFT` change set — `CoarseDriftWithinMs`, `Coars
 
 The change is required to move **nothing** that the check already decides. That was tested by holding the audio constant: every title decoded once through the shipping `SampleAsync`, the onsets and cue starts dumped, then scored twice — once by a build of `SyncVerifier.cs` taken from `HEAD`, once by the changed one. A difference is then the code and nothing else.
 
-- **935 rows (187 titles × 5 injected rate errors) identical on every judged field** — verdict, fitted shift, judged drift, hits, floor, onsets, peak. ! Populations: 141 four-window plans, 46 of six or more, drawn from Futurama, Kids Next Door, Simpsons, Drake & Josh, Nathan For You, Mr. Inbetween, Brooklyn Nine-Nine, Community, Chappelle's Show, Mad Men, Mythbusters.
-- **`calibrate.ps1` byte-identical** on the fixed five, in both the as-shipped and the +1500 ms displaced run, measured from the vaulted fixtures. Simpsons S01E10 — the four-window title that reads a large coarse drift — is unchanged at `Inconclusive`, which is the live proof that the reading is carried and ¬judged.
+- **935 rows (187 titles × 5 injected rate errors) identical on every judged field** — verdict, fitted shift, judged drift, hits, floor, onsets, peak. ! Populations: 141 four-window plans, 46 of six or more, drawn from eleven series: animated, sitcom, sketch, drama and documentary.
+- **`calibrate.ps1` byte-identical** on the fixed five, in both the as-shipped and the +1500 ms displaced run, measured from the vaulted fixtures. Title C S01E10 — the four-window title that reads a large coarse drift — is unchanged at `Inconclusive`, which is the live proof that the reading is carried and ¬judged.
 - **Structural invariants, 0 violations in 935 rows:** no coarse reading on a plan of six or more · no judged drift on a plan under six · no release on a non-`Aligned` verdict · no release past the bound.
 - **Safety.** 30 of the 141 four-window titles are called `Aligned` as they stand; **19 release** (10 fail closed w/ no measurable reading, 1 refused w/ a reading past the bound). Under an injected end-to-end rate error of +800, −800, +1500 or +2500 ms: **0 releases at every level.** The plan's own sweep left one survivor in 40 at +800; this population leaves none.
 - **The bound is at the knee, reproduced independently.** Releases on correct files at ≤200/250/300/350/400/500 = 15/16/**19**/19/19/19, and 500 admits **one** false accept at −800 that 300 refuses. 300 is full recall w/ zero leaks — the same answer the investigation reached on a different, smaller set.
@@ -567,7 +588,7 @@ Scope: the whole `IDEA-VAD` change set — the centred bound, the webrtcvad seco
 
 **R1 is the field's own instruction, unfollowed.** `CheckRevision` (D9) does make the change retroactive — every stored record's `OutcomeStamp` differs → `IsStillCurrent` and `IsExhausted` both fail → it re-runs. What it does ¬do is repair the **panel** before that scan happens: the rows still carry `RejectedOffsetMs` and a reason string measured by the 500 ms raw rule. `MeasurementVersion` is the mechanism that clears those at **load**, and the measurement did change under it. → bumped to 2. `SyncStore.Remeasure` then reopens exactly the refusals and leaves `Stale`/`Retired` rows alone, which is the bar `ReopenFailed` already sets. ! The cost is real and intended: the *rejected by audio check* card empties on the first load after the upgrade and those rows read as pending until the next full scan.
 
-**R2 is a resource defect, ¬a correctness one, and the fix had to prove it changed nothing.** The reader now keeps ≈32 s of audio in flight and accumulates only the per-frame flags; ffmpeg's stderr goes to a **temporary file rather than a pipe**, ∵ nothing drains a pipe while stdout is being read and a full one deadlocks the decode. Measured on the rebuilt payload: peak working set **43 MB** on a 90 s window and **44 MB** on a 20-minute one — flat, where the buffered reader added the window's own PCM on top. ! The output is **byte-identical** to the buffered build on both a four-window plan and a single 20-minute window, and the shipping seam reproduces the recorded field reading exactly (The Simpsons S01E10: 94 onsets, `Misaligned +775 ms`, peak 1.35×). A rewrite of the detector's input path that moved a single onset would have invalidated every measurement in `IDEA-VAD`.
+**R2 is a resource defect, ¬a correctness one, and the fix had to prove it changed nothing.** The reader now keeps ≈32 s of audio in flight and accumulates only the per-frame flags; ffmpeg's stderr goes to a **temporary file rather than a pipe**, ∵ nothing drains a pipe while stdout is being read and a full one deadlocks the decode. Measured on the rebuilt payload: peak working set **43 MB** on a 90 s window and **44 MB** on a 20-minute one — flat, where the buffered reader added the window's own PCM on top. ! The output is **byte-identical** to the buffered build on both a four-window plan and a single 20-minute window, and the shipping seam reproduces the recorded field reading exactly (Title C S01E10: 94 onsets, `Misaligned +775 ms`, peak 1.35×). A rewrite of the detector's input path that moved a single onset would have invalidated every measurement in `IDEA-VAD`.
 
 **R3 is the status-panel invariant reaching the documentation.** The label was changed on the page after the plan's D10 wording was approved; the README and `ARCHITECTURE.md` were not moved with it. The page is the authority — a user reads the docs to find a checkbox by name — so the docs followed the page, ¬the reverse.
 
@@ -672,7 +693,7 @@ Scope: the whole status panel, audited for honesty at the user's request off a f
 | K10 | `AutoSubSyncController` :104 | `LastRecordUpdateUtc` computed + serialized, **no reader** in the page → the panel carries no as-of stamp under an invariant reading *the UI may lag* | **[F]**, then **[W]** — the stamp was rendered, then the user withdrew it as noise; field + reader both removed post-1.4.2.0 |
 | K11 | `configPage.html` :645 | *not yet run* = `Pending`, which also holds rows parked after a transient failure — those have run | **[F]** |
 | K12 | `SubtitleDeduplicator.Group` :134 | A target w/ an `UnsupportedReason` returns `null` from `ToCandidate` → **poisons its slot** → deduplication silently off for that language. Pre-existing for any image track w/ OCR off; K3's fix would have made it the common case | **[F]** |
-| K13 | `SyncOrchestrator.ProcessAsync` :97 | `IsExhausted` ran **ahead** of the unsupported check → a suppressed track whose row was left `Failed` on an unchanged fingerprint short-circuits and never restamps. K3's fix would have missed Sandakan, the row that prompted the pass | **[F]** |
+| K13 | `SyncOrchestrator.ProcessAsync` :97 | `IsExhausted` ran **ahead** of the unsupported check → a suppressed track whose row was left `Failed` on an unchanged fingerprint short-circuits and never restamps. K3's fix would have missed Film S, the row that prompted the pass | **[F]** |
 | K14 | `RecordReconciler.Reconcile` | A retired row was skipped unconditionally → a duplicate restored **by hand** (¬by rollback, which deletes the row) is discovered, processed, and stays off the cards forever. Introduced by this pass's own `Retired` split | **[F]** |
 
 **K1 + K3 are one root cause: `Stale` was doing two jobs.** It meant both *gone from the library* — correct to drop from the cards, which describe the library as it is now — and *the plugin itself closed this row*, which is work that really happened and does ¬stop having happened. Both erasures are **self-inflicted**: dedupe deletes the file and sets the flag; OCR writes a text sidecar and the next discovery drops the bitmap that sidecar now covers. → new `SyncRecord.Retired`, set by `Remove` in place of `Stale`, skipped by `Reconcile` and by both reopen paths. `GetStatus` now reads **two populations one filter apart** — cards `!Stale && !Retired`, stage table `!Stale`.
@@ -683,11 +704,11 @@ Scope: the whole status panel, audited for honesty at the user's request off a f
 
 ! **K12 is the trap in that fix and must ¬be re-broken.** Letting suppressed targets reach `SubtitleDeduplicator.Group` poisons the slot ∵ they can never have an output to compare. `Group` now skips any target carrying an `UnsupportedReason` before it computes the slot.
 
-**The log is what settled it, and it overturned a conclusion drawn from source.** I argued from `SummarizeStages` + card arithmetic that **no record had ever entered `ConvertAsync`** — the reasoning was sound about the *pending* case (a parked OCR track stamps `Convert/Failed`, and that column was 0) and the conclusion was still wrong. `OCR read "Sandakan No. 8" … in 370124ms` appears **twice**, Aug 15 and Aug 16, ≈6 min each. The row was OCR'd, refused by the audio check, and then dropped by `DropOcrCoveredByText` at 10:58 on the 16th — `Reconcile` marked it `Stale` and took the `Convert/Succeeded` stage with it. ! **A card reading zero proves a population is empty *now*, never that it was always empty.** The store is a current-state view; only the log carries history. Ask the log before concluding a step never ran.
+**The log is what settled it, and it overturned a conclusion drawn from source.** I argued from `SummarizeStages` + card arithmetic that **no record had ever entered `ConvertAsync`** — the reasoning was sound about the *pending* case (a parked OCR track stamps `Convert/Failed`, and that column was 0) and the conclusion was still wrong. `OCR read "Film S" … in 370124ms` appears **twice**, Aug 15 and Aug 16, ≈6 min each. The row was OCR'd, refused by the audio check, and then dropped by `DropOcrCoveredByText` at 10:58 on the 16th — `Reconcile` marked it `Stale` and took the `Convert/Succeeded` stage with it. ! **A card reading zero proves a population is empty *now*, never that it was always empty.** The store is a current-state view; only the log carries history. Ask the log before concluding a step never ran.
 
 **The split is applied backwards, at the user's instruction.** `SyncStore.RetireRemovedDuplicates` runs on load and flips every removal the old code marked `Stale` → the 546 return rather than the row restarting from zero. ! It keys on the stage **message**, ¬the kind — `Canonicalize` stamped the same `Deduplicate/Succeeded` on the survivor it renamed, and retiring that row would count a rename as a removal. Constant shared w/ `Remove` so the two cannot drift; idempotent ∵ it clears `Stale`.
 
-! **`IsExhausted` ran ahead of the unsupported check, and that broke retroactivity.** A suppressed track whose row was left `Failed` on an unchanged fingerprint — Sandakan exactly — short-circuits before `ProcessAsync` can restamp it, so K3's fix would never have reached the rows that prompted the pass. The unsupported check now runs **first**: it describes the target as discovery offers it *now*, where exhaustion describes a run that is over. Found only ∵ the user asked whether any of this applies retroactively.
+! **`IsExhausted` ran ahead of the unsupported check, and that broke retroactivity.** A suppressed track whose row was left `Failed` on an unchanged fingerprint — Film S exactly — short-circuits before `ProcessAsync` can restamp it, so K3's fix would never have reached the rows that prompted the pass. The unsupported check now runs **first**: it describes the target as discovery offers it *now*, where exhaustion describes a run that is over. Found only ∵ the user asked whether any of this applies retroactively.
 
 ! **`Reconcile` logs nothing when it marks a row stale** — only `Drop` and `MarkOutOfScope` log, and `Stale` appears **0** times in 3 days of server log. The erasure that produced this whole pass leaves no trace. Left as it is for now; the panel now shows the outcome, which is the thing that was actually missing.
 
@@ -834,7 +855,7 @@ The other half of C1's open list. Same seconv, same Tesseract, both `supsample` 
 | Solid | `with a big hole blown through the middle of my life,` | `with 2 big hole dlown through the midele of my lire,` |
 | Outline | `When I was lying there in the VA hospital,` | `When \| lying) in the VA hospital,` — *"was"* and *"there"* gone outright |
 
-**Exactly inverted from VobSub**, where isolation on lost 78% of Sandakan's images. → the flag stays VobSub-only. ! A later reader adding the PGS twin *for symmetry* would degrade every Blu-Ray track the plugin reads; this is why `IsVobSub` gates it rather than a general "image subtitle" test.
+**Exactly inverted from VobSub**, where isolation on lost 78% of Film S's images. → the flag stays VobSub-only. ! A later reader adding the PGS twin *for symmetry* would degrade every Blu-Ray track the plugin reads; this is why `IsVobSub` gates it rather than a general "image subtitle" test.
 
 **All six fixed the same day.** E1 copies the twin's flag verbatim rather than asserting `true` — an adopted row is exactly as old as its twin, and a legacy twin still carries the offset the inference reads. E2 clears the flag **and** the stages, matching `ReopenFailed`. E3 splits into `RefusalReasons` + `FailureReasons` through one `Reasons(...)` helper → the grouping cannot change for one and miss the other; the page renders *Refused by the audio check* above *Failure reasons*, and `reasonBlock` already returns nothing for an empty list. E4 appends the conditional flags and moves `--outputfilename`/path to the end **as a pair**. E5 builds its own record; E2 gained a case of its own → `storecheck` is **19**. E6 cut both comments to the trap alone.
 
@@ -897,7 +918,7 @@ Scope: all 61 source files plus `configPage.html`, checklist items 1–10. Run �
 
 | # | Where | Defect | Status |
 | --- | --- | --- | --- |
-| B1 | `SyncOrchestrator.SettledTwin` / `CaptureFingerprint` | `SourceSha256` was the hash of the **shared `.sub` payload**, identical for every stream of one index → `SettledTwin` read that as "identical subtitle text" and `Adopt`ed another stream's outcome. One refusal was inherited by all 23 remaining languages w/out OCR, engine or audio check, w/ a fabricated `RejectedOffsetMs` copied across. ! Sandakan's `en` target is refused w/ a bound → **both `zh` streams would have been adopted and never OCR'd**; the Z4 work would have delivered nothing for the title that motivated it | **[F]** |
+| B1 | `SyncOrchestrator.SettledTwin` / `CaptureFingerprint` | `SourceSha256` was the hash of the **shared `.sub` payload**, identical for every stream of one index → `SettledTwin` read that as "identical subtitle text" and `Adopt`ed another stream's outcome. One refusal was inherited by all 23 remaining languages w/out OCR, engine or audio check, w/ a fabricated `RejectedOffsetMs` copied across. ! Film S's `en` target is refused w/ a bound → **both `zh` streams would have been adopted and never OCR'd**; the Z4 work would have delivered nothing for the title that motivated it | **[F]** |
 | B2 | `FingerprintMatches` :1016 · `CaptureFingerprint` :882 | `TryComputeFull` is a whole-file SHA-256 and is reached from `IsExhausted`, `IsStillCurrent` and `CaptureFingerprint` ≈4× per target. Per-stream targets made that **24 × 4 ≈ 11.5 GB read and hashed off the SMB share per scan of one film**, on top of the staging copy | **[F]** |
 | B3 | `SyncOrchestrator` :297 | `record.OutputPath ??= target.SubtitlePath` ran for *any* external target incl. one needing OCR → an already-aligned bitmap track dropped its OCR text w/ the scratch and pointed the record at the binary. `SubtitleDeduplicator.ToCandidate` then read no profile from it and **poisoned the whole language slot** | **[F]** |
 
@@ -917,7 +938,7 @@ Scope: all 61 source files plus `configPage.html`, checklist items 1–10. Run �
 
 Found by finally executing the OCR link. ! **Tesseract was installed all along** — `C:\Program Files\Tesseract-OCR`, the plugin's *first* probe path, just ¬on `PATH`. Every earlier "unverified ∵ tesseract is not on the harness PATH" note was my own environment, ¬the server's. `check-ocr.ps1` now closes it.
 
-Gravity stream 0, staged by the real stager and read by the pinned seconv:
+Film R stream 0, staged by the real stager and read by the pinned seconv:
 
 | | cues | words | mean word | ≤2 chars | ALL-CAPS |
 | --- | --- | --- | --- | --- | --- |
@@ -926,20 +947,20 @@ Gravity stream 0, staged by the real stager and read by the pinned seconv:
 
 Ground truth at 00:01:04 is *"Please verify that the P-one ATA removal"*. We produce *"ms os tp one eye ft re ere i ee if tage ffi fe fa an…"*. ! Identical w/ and w/out `--fix-common-errors` (624 cues both ways, 26 `*` placeholders raw) → the pass is ¬inventing this, tesseract is reading noise. The split is ¬the cause: the header, palette and `custom colors: OFF, tridx: 1000` line are byte-identical to the original, and `--time-codes-only` returns the correct 1,003.
 
-**Why it matters, and why Z4 unmasked it.** The **timings are right** — they come from the index, ¬the OCR — so cue 1 lands 385 ms off the reference. Every gate the plugin has judges *timing*: the rate bound, the audio check, the engine score. **All of them pass garbage text with good timings.** `SubtitleContent.HasCues` only asks whether cues exist. Before Z4 this was invisible ∵ Gravity timed out at 20 min and wrote nothing; now a stream completes in **2.8 min** and 24 of them could land in the library.
+**Why it matters, and why Z4 unmasked it.** The **timings are right** — they come from the index, ¬the OCR — so cue 1 lands 385 ms off the reference. Every gate the plugin has judges *timing*: the rate bound, the audio check, the engine score. **All of them pass garbage text with good timings.** `SubtitleContent.HasCues` only asks whether cues exist. Before Z4 this was invisible ∵ Film R timed out at 20 min and wrote nothing; now a stream completes in **2.8 min** and 24 of them could land in the library.
 
 ! **One sample.** VobSub OCR quality was never measured — *Step 22d/22e* used `supsample`, which builds **PGS**. Whether this is this file, this BDSup2Sub++ conversion, or VobSub generally is unknown and is the next thing to measure, ¬to assume.
 
-! **Only `eng` and `osd` tessdata are installed here**, so 23 of Gravity's 24 streams cannot be read at all on this server. Separately: `SeConvRunner` :69 passes ISO 639-2/T, but tessdata uses `chi_sim`/`chi_tra` for Chinese, ¬`zho` → Sandakan's two `zh` streams would ask for a model that cannot exist under that name. Unverified, ¬yet raised as its own finding.
+! **Only `eng` and `osd` tessdata are installed here**, so 23 of Film R's 24 streams cannot be read at all on this server. Separately: `SeConvRunner` :69 passes ISO 639-2/T, but tessdata uses `chi_sim`/`chi_tra` for Chinese, ¬`zho` → Film S's two `zh` streams would ask for a model that cannot exist under that name. Unverified, ¬yet raised as its own finding.
 
 **Root cause: seconv's VobSub colour isolation is ON by default** and binarises off the wrong colour. The "one sample" caveat above is answered — a second, structurally unrelated source reproduces it and is fixed by the same flag:
 
 | | cues | mean word | ≤2 chars |
 | --- | --- | --- | --- |
-| Gravity, 1920x1080 BDSup2Sub++ — isolation **on** | 624 | 2.65 | 53.5% |
-| Gravity — isolation **off** | 962 | **4.97** | 14.4% |
-| Sandakan, 720x480 DVD VobSub, different palette — isolation **on** | **187 of 846 images (78% lost)** | 2.97 | 49.2% |
-| Sandakan — isolation **off** | 786 | **7.74** | 14.6% |
+| Film R, 1920x1080 BDSup2Sub++ — isolation **on** | 624 | 2.65 | 53.5% |
+| Film R — isolation **off** | 962 | **4.97** | 14.4% |
+| Film S, 720x480 DVD VobSub, different palette — isolation **on** | **187 of 846 images (78% lost)** | 2.97 | 49.2% |
+| Film S — isolation **off** | 786 | **7.74** | 14.6% |
 | reference sidecars | 744 / 846 | 4.55 / 4.34 | 17% / 19.9% |
 
 `SeConvRunner.OcrAsync` now passes `--no-vobsub-isolate-colors`, keyed off `IsVobSub(inputPath, codec)` — `.idx`/`.sub` names a sidecar, `dvd_subtitle`/`dvdsub` names an extracted track. `ISeConvRunner.OcrAsync` carries `codec` for that second case. ! PGS is untouched; `--no-pgs-isolate-colors` exists but no PGS source has been measured to need it.
@@ -999,31 +1020,31 @@ Scope: `log_20260815.log` **in full** (88,485 lines) and `log_20260816.log` (4,0
 
 | pairing | score / displayed second | reported rate |
 | --- | --- | --- |
-| Futurama S06E05 video + **its own** subtitle | **92.5** | 1.001 |
-| Futurama S06E05 video + S02E03 subtitle | 23.1 | 1.001 |
-| Futurama S06E05 video + **a Mythbusters** subtitle | 11.9 | 1.001 |
+| Series F S06E05 video + **its own** subtitle | **92.5** | 1.001 |
+| Series F S06E05 video + S02E03 subtitle | 23.1 | 1.001 |
+| Series F S06E05 video + **a Series N** subtitle | 11.9 | 1.001 |
 
 ! A subtitle from a different *show* returns a textbook pulldown ratio. "Lands on a named conversion" therefore carries **zero information about correctness**, and a gate keyed on it would admit the third row as readily as the first. The premise of the proposed fix was empty.
 
-**Second error: the library was being written to and rolled back all day, so its state per title is unknown.** 08-14 → 08-16 hold **1,897 write events over 1,109 distinct sidecars** — 556 written more than once, 22 of them five times. The cause is ¬a defect: **five plugin versions were installed on 08-15** (1.2.2.0 at 09:10, 1.2.3.0 at 12:26, 1.2.4.0 at 14:41, …) and **five rollbacks** ran between them — `1051 + 246 + 161 + 16 = 1,474 restored`, against `2,747 "no backup was taken"`. Each build scanned a library the previous rollback had partly reverted, which is why the same title records the *identical* shift five times (`20,000 Leagues` 5598 ms / 305452 ms ×5; Gravity 860 ms ×2).
+**Second error: the library was being written to and rolled back all day, so its state per title is unknown.** 08-14 → 08-16 hold **1,897 write events over 1,109 distinct sidecars** — 556 written more than once, 22 of them five times. The cause is ¬a defect: **five plugin versions were installed on 08-15** (1.2.2.0 at 09:10, 1.2.3.0 at 12:26, 1.2.4.0 at 14:41, …) and **five rollbacks** ran between them — `1051 + 246 + 161 + 16 = 1,474 restored`, against `2,747 "no backup was taken"`. Each build scanned a library the previous rollback had partly reverted, which is why the same title records the *identical* shift five times (Film X 5598 ms / 305452 ms ×5; Film R 860 ms ×2).
 
-! The damage question was checked, ¬assumed: Gravity was written at 09:29 **and** 23:43 w/ the same 860 ms, and the file on disk now reads **`Aligned 200 ms, drift −25 ms, peak 1.49x, 70/48 hits`** → exactly one shift is present. Repeated syncing did ¬compound. But 1,474 restored against 2,747 unbacked leaves the library **mixed**, which is worse for measurement than either extreme ∵ nothing in the log says which state a given title is in.
+! The damage question was checked, ¬assumed: Film R was written at 09:29 **and** 23:43 w/ the same 860 ms, and the file on disk now reads **`Aligned 200 ms, drift −25 ms, peak 1.49x, 70/48 hits`** → exactly one shift is present. Repeated syncing did ¬compound. But 1,474 restored against 2,747 unbacked leaves the library **mixed**, which is worse for measurement than either extreme ∵ nothing in the log says which state a given title is in.
 
 **This is X4 exactly** — the fixture vault was built one pass earlier ∵ a field scan rewrote a measurement input, and I read live sidecars anyway.
 
-**What the sample actually showed.** Six titles drawn at random and run end to end w/ `check-stretch-outcome.ps1`: one (Disney's Christmas Favourites) came back `Aligned 125 ms, peak 1.33x` after the engine's rate fix, four stayed `Inconclusive` in both directions, and one — Mythbusters s10e09 — was **`Aligned 400 ms, peak 1.31x` *before* the engine touched it**, whereupon the engine proposed a 4% rate change plus 11.6 s at a score of **−63,747**. The guard refused it. Under the standing preference, that single case is worth more than the four unmeasurable ones.
+**What the sample actually showed.** Six titles drawn at random and run end to end w/ `check-stretch-outcome.ps1`: one (Film AK) came back `Aligned 125 ms, peak 1.33x` after the engine's rate fix, four stayed `Inconclusive` in both directions, and one — Series N s10e09 — was **`Aligned 400 ms, peak 1.31x` *before* the engine touched it**, whereupon the engine proposed a 4% rate change plus 11.6 s at a score of **−63,747**. The guard refused it. Under the standing preference, that single case is worth more than the four unmeasurable ones.
 
-**What already works, and needed no change.** The engine-score gate separates the population the ratio cannot: 92.5 a second honest against 23.1 and 11.9 impossible, w/ `MinimumEngineScore = 40` sitting between them. It caught the same Mythbusters file in the field at 19:25 — "the engine scored its own alignment at **-29.2** a second". ! The stretch guard and the score gate are ¬redundant; they refused the same file for different reasons hours apart.
+**What already works, and needed no change.** The engine-score gate separates the population the ratio cannot: 92.5 a second honest against 23.1 and 11.9 impossible, w/ `MinimumEngineScore = 40` sitting between them. It caught the same Series N file in the field at 19:25 — "the engine scored its own alignment at **-29.2** a second". ! The stretch guard and the score gate are ¬redundant; they refused the same file for different reasons hours apart.
 
 **Standing consequence.** The field logs **cannot** answer the stretch-guard coverage question at all, ∵ the library has been written to repeatedly since. Answering it needs a run against sidecars in known-original state → the fixture vault, ¬the log. ! Do ¬re-raise "the stretch guard refuses valid framerate conversions" off log evidence alone.
 
 ### Z4. A multi-language VobSub is OCR'd in full, and the timeout hides it **[F]**
 
-`Gravity 2013 1080p BluRay multi-subs` fails `Convert` four times across 08-15/08-16 w/ "the OCR tool timed out". Measured from the log timestamps: **exactly 20.0 min** each time → it is hitting `PerSyncTimeoutMinutes` and being killed, ¬crashing.
+Film R, a 1080p BluRay w/ multi-subs, fails `Convert` four times across 08-15/08-16 w/ "the OCR tool timed out". Measured from the log timestamps: **exactly 20.0 min** each time → it is hitting `PerSyncTimeoutMinutes` and being killed, ¬crashing.
 
 ! **Raising the timeout is the wrong fix and would replace a clean failure w/ a silent bad one.** The `.idx` carries **24 language tracks** (`en, zh×3, ko, ar, bg, hr, cs, et, el, he, hu, id, lv, lt, pl, pt, ro, ru, sr, sl, th, tr`) and `seconv` OCRs **all** of them — confirmed w/ `--time-codes-only`, which prints `Extracting time codes from 21123 VobSub image(s)`. Given more time it would ¬produce an English subtitle; it would produce **21,123 cues of 24 interleaved languages**.
 
-| | images | at Sandakan's measured 6.8 images/s |
+| | images | at Film S's measured 6.8 images/s |
 | --- | --- | --- |
 | as invoked today | 21,123 | ≈52 min → killed at 20 |
 | English track only | **1,003** | **≈2.5 min** |
@@ -1047,7 +1068,7 @@ Scope: `log_20260815.log` **in full** (88,485 lines) and `log_20260816.log` (4,0
 
 **Decided: one staged `.sub` copy per source file, shared across its tracks.** ∵ `seconv` resolves the `.sub` by filename beside the `.idx` and offers no flag to point elsewhere, a scratch `.idx` needs a `.sub` next to it. Per-item staging would be 120 MB × 24 ≈ 2.9 GB per scan of one film; one copy is ≈1 s. ! The cache needs a lifetime owner that does ¬exist — scratch is per-invocation today — and it must survive the tracks being separate queue items. Last-track-wins deletion is a race; refcount or sweep on item completion.
 
-! **Sandakan No. 8 delivers nothing today, so there is no regression risk in it.** Both its targets are refused: the pre-existing 846-cue `.eng.srt` (dated 2023, ¬plugin output) and the OCR result alike, each `Rejected: the audio check could not confirm it (16 windows, peak 0.00x)`. **The merged-language OCR output never reaches disk.** Correcting the earlier note in this entry — the OCR succeeds, the *sync* does not, and nothing is being written for this title at all.
+! **Film S delivers nothing today, so there is no regression risk in it.** Both its targets are refused: the pre-existing 846-cue `.eng.srt` (dated 2023, ¬plugin output) and the OCR result alike, each `Rejected: the audio check could not confirm it (16 windows, peak 0.00x)`. **The merged-language OCR output never reaches disk.** Correcting the earlier note in this entry — the OCR succeeds, the *sync* does not, and nothing is being written for this title at all.
 
 **Its streams are `en`, `zh`, `zh` — no Japanese**, against the assumption that a Japanese film carries a Japanese stream. Under a blank allowlist it becomes three targets; under `["eng"]`, one. Both codes normalize, so the unknown-language bypass at `PassesLanguageFilter` :304 does ¬apply here. ! The two `zh` streams are the same-language collision case → `AssignVariants` and `namingcheck` start being exercised for real by a VobSub, ¬only by sidecars.
 
@@ -1070,13 +1091,13 @@ Run against the checklist immediately after the above, ∵ the twenty-seventh pa
 | # | Where | Defect | Status |
 | --- | --- | --- | --- |
 | A1 | `VobSubStaging.Link` | Symlink-first fell through to a **full copy** on Windows without `SeCreateSymbolicLinkPrivilege` — the ordinary service-account case → 24 × 120 MB ≈ 2.9 GB, exactly what the shared payload existed to prevent, and silent ∵ the conversion still works | **[F]** hard link first via `CreateHardLinkW`; `vobsubcheck` writes a byte to the payload and reads it back through the pair |
-| A2 | `SubtitleDiscoveryService.VariantFor` | Both of Sandakan's `zh` streams got the **same** variant by every path the method has — shared container `Title`, null `StreamIndex`, shared filename → the second output overwrites the first, the exact hazard `AssignVariants` exists to prevent | **[F]** `VobSubStream` decides the variant ahead of the title; three `namingcheck` cases |
+| A2 | `SubtitleDiscoveryService.VariantFor` | Both of Film S's `zh` streams got the **same** variant by every path the method has — shared container `Title`, null `StreamIndex`, shared filename → the second output overwrites the first, the exact hazard `AssignVariants` exists to prevent | **[F]** `VobSubStream` decides the variant ahead of the title; three `namingcheck` cases |
 | A3 | `SyncOrchestrator.ConvertAsync` → `VobSubStaging.Stage` | A synchronous 120 MB copy **off the SMB share** inside an async method, w/ no `CancellationToken` → a thread-pool thread blocked, and a cancelled scan finishing the copy anyway | **[F]** `StageAsync` w/ `CopyToAsync` and the token threaded through |
 | A4 | `VobSubIndex.MaxLinesRead` | The cap `break`s and returns what it read. A truncated `id:` block still parses as a valid subtitle → a track silently missing its tail, ¬a refusal | **[F]** hitting the cap returns `[]` / `false` |
 | A5 | `VobSubStaging.Sweep` | Time-based only, no refcount → a scan starting while another sync is six hours into the same file deletes the staging under it. Z4 point 4 named this and sweep-only shipped | **[F]** `Stage` stamps the folder mtime on every call. A stage is followed by one conversion inside one timeout, so six hours cannot elapse between the two |
 | A6 | `SubtitleTarget.ExternalStreamKey` | A multi-stream file's pre-existing `ext:` record is orphaned by the new key. No data loss — the old row still points at its backup and rollback still works — but a merged-language output already on disk is left there and thereafter skipped as plugin output | **[A]** |
 
-**A6 accepted, ¬fixed.** Migrating would mean guessing which of the new per-stream rows inherits a record written for the whole file, and there is no answer: the old output is 24 interleaved languages and belongs to none of them. Field exposure is nil — Gravity never produced an output (it timed out four times) and both of Sandakan's targets are refused. ! The orphan is *inert*, ¬leaked: rollback reaches it through its own row.
+**A6 accepted, ¬fixed.** Migrating would mean guessing which of the new per-stream rows inherits a record written for the whole file, and there is no answer: the old output is 24 interleaved languages and belongs to none of them. Field exposure is nil — Film R never produced an output (it timed out four times) and both of Film S's targets are refused. ! The orphan is *inert*, ¬leaked: rollback reaches it through its own row.
 
 ! **The NUL byte is what nothing caught.** Not the build, not `check-comments`, not any harness — only a person reading the diff. Worth remembering next time a file goes quiet under `grep`.
 
@@ -1084,7 +1105,7 @@ Run against the checklist immediately after the above, ∵ the twenty-seventh pa
 
 Raised here ∵ the engine's VAD is genuinely independent of our level detector and the score is currently consulted only to refuse — and w/ `RequireAudioConfirmation` on it is ¬consulted at all (`SyncOrchestrator` :449 returns first). The proposal was an acceptance bar above the refusal bar, ≈75.
 
-**V11 already measured the case that kills it.** `Futurama S01E04` scores **49.5 a second — inside the honest 41.7–161.3 range — while applying a bogus 1.043 PAL stretch to an NTSC DVDRip.** It scores *higher than TNG S02E02's correct alignment at 41.7*, and a bar at 75 is straddled by Sahara's correct 75.9. There is no threshold that separates a right sync from a confidently wrong one ∵ the score measures **the engine agreeing w/ itself**, ¬the placement.
+**V11 already measured the case that kills it.** `Series F S01E04` scores **49.5 a second — inside the honest 41.7–161.3 range — while applying a bogus 1.043 PAL stretch to an NTSC DVDRip.** It scores *higher than Title D S02E02's correct alignment at 41.7*, and a bar at 75 is straddled by Film T's correct 75.9. There is no threshold that separates a right sync from a confidently wrong one ∵ the score measures **the engine agreeing w/ itself**, ¬the placement.
 
 → the V11 wording stands unchanged: **a floor, never a warrant.** ! The distinction to keep hold of — the score answers "did the engine find *an* alignment", the acceptance gate must answer "is this alignment *right*". Different questions; only the second one can admit a write. Do ¬raise a third time.
 
@@ -1109,11 +1130,11 @@ Scope: the ten-point checklist in `CLAUDE.md` over the whole tree, weighted to t
 
 **Y2 fixed.** A linked `CancellationTokenSource` in `SampleAsync` carries `PerSyncTimeoutMinutes` **once** across the whole read. On expiry the loop breaks and the existing `used < Math.Min(MinimumWindows, windows.Count)` test decides whether the partial sample is usable → a stalled mount costs one timeout, ¬sixteen. ! The filter is `when (!cancellationToken.IsCancellationRequested)`, so a real user cancellation still propagates rather than being read as a timeout.
 
-**Sizing, measured before choosing.** ≈1.2 s per window: Twin Peaks 16 windows in 18.9–27.8 s across two runs, Mad Men 7 in 5.9 s, TNG 7 in 4.9 s, Simpsons 4 in 2.0 s; field-log sync durations ran 1.6–31 s end to end. A 20-minute *sample* budget is ≈43× the slowest observed full read → the existing default is safe unchanged, and no new setting is needed.
+**Sizing, measured before choosing.** ≈1.2 s per window: Title E 16 windows in 18.9–27.8 s across two runs, Title A 7 in 5.9 s, Title D 7 in 4.9 s, Title C 4 in 2.0 s; field-log sync durations ran 1.6–31 s end to end. A 20-minute *sample* budget is ≈43× the slowest observed full read → the existing default is safe unchanged, and no new setting is needed.
 
 ! **A partial sample cannot manufacture a verdict.** The missing windows are the late ones, so `Drift`'s `late` half finds no onsets, its `Fit` returns null and drift is null — no false `Misaligned`. The whole-film `Fit` computes `reachable` from the full plan, which would inflate the floor, except X2 already caps the floor at `buckets.Count` → it self-corrects to what was actually read.
 
-**Regression evidence.** `calibrate.ps1` reproduces every verdict, shift, hit count, floor and onset count exactly, w/ no `ran out of time` line; Twin Peaks exercises the 16-window path that Y2 is about. `verify.ps1` green: build 0/0, comment lint clean over 61 files, twelve harnesses, manifest and both payloads.
+**Regression evidence.** `calibrate.ps1` reproduces every verdict, shift, hit count, floor and onset count exactly, w/ no `ran out of time` line; Title E exercises the 16-window path that Y2 is about. `verify.ps1` green: build 0/0, comment lint clean over 61 files, twelve harnesses, manifest and both payloads.
 
 ### Verified clean, so a later pass ¬redoes it
 
@@ -1153,29 +1174,29 @@ New tooling: `check-inconclusive.ps1` — runs `verifycheck` over the titles a l
 
 | title | win | cues in win | onsets | peak | floor | /mean | /rival | refused by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Chappelle S02E01 | 4 | 127 | **42** | 20 @ **150 ms** | 31 | 2.30 ✓ | 1.43 ✓ | **floor** |
-| Kids Next Door S01E01 | 4 | 105 | **27** | 11 @ −925 ms | 26 | 2.75 ✓ | 1.57 ✓ | **floor** |
-| Midnight Diner S03E07 | 4 | 89 | **30** | 13 @ −50 ms | 22 | 3.61 ✓ | 1.86 ✓ | **floor** |
-| MPFC S01E01 | 6 | 119 | 155 | 37 @ 600 ms | 29 | 1.55 ✓ | **1.23 ✗** | rival |
-| Nathan For You S01E01 | 4 | 127 | 17 | 5 @ −3275 ms | 31 | 2.27 ✓ | **1.00 ✗** | rival + floor |
-| TNG S02E02 | 7 | 122 | 305 | 63 @ 1400 ms | 30 | 1.58 ✓ | 1.29 ✓ | — passes |
+| Series H S02E01 | 4 | 127 | **42** | 20 @ **150 ms** | 31 | 2.30 ✓ | 1.43 ✓ | **floor** |
+| Series G S01E01 | 4 | 105 | **27** | 11 @ −925 ms | 26 | 2.75 ✓ | 1.57 ✓ | **floor** |
+| Series J S03E07 | 4 | 89 | **30** | 13 @ −50 ms | 22 | 3.61 ✓ | 1.86 ✓ | **floor** |
+| Title B S01E01 | 6 | 119 | 155 | 37 @ 600 ms | 29 | 1.55 ✓ | **1.23 ✗** | rival |
+| Series K S01E01 | 4 | 127 | 17 | 5 @ −3275 ms | 31 | 2.27 ✓ | **1.00 ✗** | rival + floor |
+| Title D S02E02 | 7 | 122 | 305 | 63 @ 1400 ms | 30 | 1.58 ✓ | 1.29 ✓ | — passes |
 
-**Two populations, ¬one.** MPFC and Nathan are the recorded V9/V10 case — 155 onsets and still a flat sweep, `/rival` at or below the gate. No threshold rescues them and none should be tried; that is settled.
+**Two populations, ¬one.** Title B and Series K are the recorded V9/V10 case — 155 onsets and still a flat sweep, `/rival` at or below the gate. No threshold rescues them and none should be tried; that is settled.
 
-The first three are a different failure. Both gates that separate signal from noise pass, and pass **well** — 1.86× against a 1.25 bar. Chappelle hit **48% of every onset the audio offered** and it reads as 16% of cues against a 25% bar. The denominator measures something the title cannot supply, and its answer (150 ms) is right. These are refused for having a laugh bed, ¬for being out of sync.
+The first three are a different failure. Both gates that separate signal from noise pass, and pass **well** — 1.86× against a 1.25 bar. Series H hit **48% of every onset the audio offered** and it reads as 16% of cues against a 25% bar. The denominator measures something the title cannot supply, and its answer (150 ms) is right. These are refused for having a laugh bed, ¬for being out of sync.
 
-! ¬simply lower the floor. Kids Next Door's peak is **11 hits** — `MinimumHits=12` exists precisely to stop a verdict being read off a handful, and 1.57× off 11-vs-7 is noise where 2.30× off 20-vs-14 is not. Scaling the bar to onset supply must keep an absolute floor under it.
+! ¬simply lower the floor. Series G's peak is **11 hits** — `MinimumHits=12` exists precisely to stop a verdict being read off a handful, and 1.57× off 11-vs-7 is noise where 2.30× off 20-vs-14 is not. Scaling the bar to onset supply must keep an absolute floor under it.
 
 **Fixed** as `floor = Math.Max(MinimumHits, (int)(Math.Min(reachable, onsets) * MinimumHitShare))`. `PeakRatio` and `RivalRatio` are untouched — the gates that separate signal from noise are ¬what refused these titles. Re-measured, and it does exactly what it was meant to and nothing else:
 
 | title | floor | before | after |
 | --- | --- | --- | --- |
-| Chappelle S02E01 | 33 → **12** | Inconclusive | **Aligned 150 ms** |
-| Midnight Diner S03E07 | 24 → **12** | Inconclusive | **Aligned −50 ms** |
-| Kids Next Door | 28 → 12 | Inconclusive | **Inconclusive** — 11 hits, held by `MinimumHits` |
-| MPFC S01E01 | 32 — unmoved | Inconclusive | Inconclusive — rival 1.23 |
-| Nathan For You | 34 → 12 | Inconclusive | Inconclusive — 5 hits, rival 1.00 |
-| TNG S02E02 | 32 — unmoved | Misaligned 1400 ms | Misaligned 1400 ms |
+| Series H S02E01 | 33 → **12** | Inconclusive | **Aligned 150 ms** |
+| Series J S03E07 | 24 → **12** | Inconclusive | **Aligned −50 ms** |
+| Series G | 28 → 12 | Inconclusive | **Inconclusive** — 11 hits, held by `MinimumHits` |
+| Title B S01E01 | 32 — unmoved | Inconclusive | Inconclusive — rival 1.23 |
+| Series K | 34 → 12 | Inconclusive | Inconclusive — 5 hits, rival 1.00 |
+| Title D S02E02 | 32 — unmoved | Misaligned 1400 ms | Misaligned 1400 ms |
 
 **Swept over all 69** titles the 1.2.6.0 scan could not measure. **26 now return a verdict** — 20 `Aligned`, 6 `Misaligned`; 30 still refused on `rival`, 6 on both, 7 on the floor.
 
@@ -1183,11 +1204,11 @@ The first three are a different failure. Both gates that separate signal from no
 
 **The effect is fewer writes, ¬more.** W/ `RequireAudioConfirmation` on, an `Inconclusive` **pre**-sync check still proceeds to sync and is refused afterwards — every one of these 69 paid for an engine run and lost it. The 20 now resolve `Aligned` *before* the engine is called → *skipped, already aligned*: no sync, no write, no refusal.
 
-The 7 still held by the floor are almost all under `MinimumHits` — 4, 5, 7, 8, 11 hits. ! MPFC **S02E05** is the exception at 25 hits against a floor of 27, and holding it is **correct**: the twenty-fourth pass measured that title genuinely **612 ms** out. Two of the 20 rescues (Nathan For You S03E01, S03E06) sit *exactly* on `RivalRatio` at 1.25× — the narrowest margin the gates allow, reading −25 ms and −200 ms. **[O]** if either turns out wrong in a later scan, that pair is where to look first.
+The 7 still held by the floor are almost all under `MinimumHits` — 4, 5, 7, 8, 11 hits. ! Title B **S02E05** is the exception at 25 hits against a floor of 27, and holding it is **correct**: the twenty-fourth pass measured that title genuinely **612 ms** out. Two of the 20 rescues (Series K S03E01, S03E06) sit *exactly* on `RivalRatio` at 1.25× — the narrowest margin the gates allow, reading −25 ms and −200 ms. **[O]** if either turns out wrong in a later scan, that pair is where to look first.
 
 ! Both sample rescues land **inside `AlignedWithinMs`** → they become *skipped, already aligned* rather than writes. The change buys back titles the plugin was paying to sync and then refusing, ¬titles it was about to overwrite. `calibrate.ps1` is **byte-identical** across all five titles × both conditions, ∵ on every one of them onsets outnumber reachable cues and the floor never moves. Two new `verifycheck` cases lock it: *few onsets still measure when they all agree* (fails w/o the fix, verified by mutation) and *few onsets agreeing with nothing are still refused*.
 
-**More onsets is ¬the fix, and the cheap version was tested.** Dropping `silencedetect`'s `d` on Chappelle:
+**More onsets is ¬the fix, and the cheap version was tested.** Dropping `silencedetect`'s `d` on Series H:
 
 | d | onsets | /mean | /rival |
 | --- | --- | --- | --- |
@@ -1199,7 +1220,7 @@ The 7 still held by the floor are almost all under `MinimumHits` — 4, 5, 7, 8,
 
 ### X3. ! The harness measures the **pre-sync** sidecar; the log records the **post-sync** verdict **[R]**
 
-`SyncOrchestrator` :354 scores `Score(sample, placed)` where `placed` is the cue list of the file the **engine produced**. `check-inconclusive.ps1` profiles the sidecar on disk. Same audio sample, same window plan, **different cues** → the two answer different questions, and TNG S02E02 is the proof: its sidecar measures `Misaligned 1400 ms` (matching the twentieth pass exactly) while the log records `7 windows, peak 0.00` for the synced output. The check refused the engine's work, which is the check doing its job.
+`SyncOrchestrator` :354 scores `Score(sample, placed)` where `placed` is the cue list of the file the **engine produced**. `check-inconclusive.ps1` profiles the sidecar on disk. Same audio sample, same window plan, **different cues** → the two answer different questions, and Title D S02E02 is the proof: its sidecar measures `Misaligned 1400 ms` (matching the twentieth pass exactly) while the log records `7 windows, peak 0.00` for the synced output. The check refused the engine's work, which is the check doing its job.
 
 → **the sweep answers the pre-sync question, ¬the log's.** Run over all 69 it says which titles the check can now judge *before* the engine is called, which is what X2 is measured against above and is worth having on its own. It does **¬** reproduce the post-sync verdicts the log recorded, and no sweep on this method can: the produced files were deleted on refusal. ! ¬use it to attribute field rejections — X1 now puts the hit count, floor and onset supply in the log line, so the next scan attributes its own.
 
@@ -1207,9 +1228,9 @@ The six-title sample is what exposed this; a straight 69-title run would have pr
 
 ### X4. ! `calibrate.ps1`'s control set lives in the live library, and the plugin rewrote one **[F]**
 
-The A/B above showed MPFC S01E02 reading `Aligned 200 ms` where the twenty-fourth pass recorded `Misaligned 975 ms` at the same 1.49× and the same six windows. ¬a regression: **identical on both code versions**. The 1.2.6.0 scan *synced* that title — `shifted 820ms`, verify passed `Aligned`, sidecar rewritten 22:33:34 — so the fixture is now the post-sync file. Ground truth had it 480 ms out, the engine moved it 820 ms, it now sits at 200 ms → the N5 raise from the twenty-fourth pass worked, and this is the confirmation.
+The A/B above showed Title B S01E02 reading `Aligned 200 ms` where the twenty-fourth pass recorded `Misaligned 975 ms` at the same 1.49× and the same six windows. ¬a regression: **identical on both code versions**. The 1.2.6.0 scan *synced* that title — `shifted 820ms`, verify passed `Aligned`, sidecar rewritten 22:33:34 — so the fixture is now the post-sync file. Ground truth had it 480 ms out, the engine moved it 820 ms, it now sits at 200 ms → the N5 raise from the twenty-fourth pass worked, and this is the confirmation.
 
-! But the harness exists **∵ its five titles have recorded behaviour**, and the plugin edits the library those titles live in. Any scan can silently move a control. **The failure is bidirectional**: a drifted fixture invents a regression that is ¬there, or — the dangerous direction — moves a control from `Misaligned` to `Aligned` and reports an unsafe change as having preserved the set. Nothing distinguished either from a code change. It was only caught here ∵ an A/B happened to be running; a single-sided run would have read it as *"my change broke MPFC S01E02"*.
+! But the harness exists **∵ its five titles have recorded behaviour**, and the plugin edits the library those titles live in. Any scan can silently move a control. **The failure is bidirectional**: a drifted fixture invents a regression that is ¬there, or — the dangerous direction — moves a control from `Misaligned` to `Aligned` and reports an unsafe change as having preserved the set. Nothing distinguished either from a code change. It was only caught here ∵ an A/B happened to be running; a single-sided run would have read it as *"my change broke Title B S01E02"*.
 
 **Fixed.** The five sidecars are vaulted under `agentic/tools/verifycheck/fixtures/` w/ `fixtures.json` recording each one's SHA-256 plus the video's length and the SHA-256 of its **opening megabyte** (hashing a multi-gigabyte file over SMB costs minutes per title; a re-encode moves both). `calibrate.ps1 -Vault` records them — merging, ¬replacing, so `-Vault -Only x` cannot drop the rest — and a normal run compares the live files, prints `! DRIFT` w/ the sidecar's mtime, and **measures the vaulted copy** so the five keep meaning what this file says they mean. A drifted video is reported but ¬recoverable: the audio itself changed, so the recorded behaviour is genuinely stale and wants a deliberate re-measure. Verified by corrupting a lock entry: both checks fire, the run continues on the vault, and the clean run reproduces every live-file reading exactly.
 
@@ -1227,13 +1248,13 @@ The A/B above showed MPFC S01E02 reading `Aligned 200 ms` where the twenty-fourt
 
 ## 2026-08-15 (twenty-fourth pass) — the N5 window raise, swept over real titles
 
-Scope: the twenty-third pass delta — `PlanWindows`' conditional raise, `DriftWindows` private → internal, `verifycheck --plan`. Driven by sweeping **32 real titles** instead of the fixed five, which is what turned up W1 and W2. ! The calibrate set could not have found either: no title in it sits in the affected band except MPFC.
+Scope: the twenty-third pass delta — `PlanWindows`' conditional raise, `DriftWindows` private → internal, `verifycheck --plan`. Driven by sweeping **32 real titles** instead of the fixed five, which is what turned up W1 and W2. ! The calibrate set could not have found either: no title in it sits in the affected band except Title B.
 
 New tooling: `verifycheck --plan` (window plan, no audio decoded — sweeps a library cheaply for the titles a planning change would move) and `check-verifier-error.ps1` (the check's reading beside ground truth, which is how W1 was finally characterised).
 
-**The affected band is narrow.** The raise fires only for a cue span in ≈[27, 36) min. Swept across 21 titles from 21 to 102 min — Star Trek TOS, Firefly, Community, Better Call Saul, Mad Men, The Wire, Dexter, Peaky Blinders, Westworld, Narcos, Downton Abbey, Fallout, Invincible, The Tudors, Batman '66, Midnight Diner, Brooklyn Nine-Nine, Chappelle's Show, Mr. Inbetween, Nathan For You, The Leftovers — **not one changed**, and every one keeps a full 90 s window. The whole of MPFC (46 sidecars) is in the band: 40 gain a sixth window, 6 sit under 27 min and keep four.
+**The affected band is narrow.** The raise fires only for a cue span in ≈[27, 36) min. Swept across 21 titles from 21 to 102 min — drama, science fiction, sitcom, sketch, animation and reality — **not one changed**, and every one keeps a full 90 s window. The whole of Title B (46 sidecars) is in the band: 40 gain a sixth window, 6 sit under 27 min and keep four.
 
-### Eleven MPFC episodes measured **both ways**, four against ground truth
+### Eleven Title B episodes measured **both ways**, four against ground truth
 
 | Episode | 4/5 windows | 6 windows | ground truth | right answer |
 | --- | --- | --- | --- | --- |
@@ -1245,13 +1266,13 @@ New tooling: `verifycheck --plan` (window plan, no audio decoded — sweeps a li
 | S01E05 | Misaligned −1275 ms | Misaligned −1250 ms, **+ drift −300 ms** | — | tie, drift gained |
 | S01E08, S02E08, S03E02, S03E05, S03E08 | Inconclusive | Inconclusive | — | tie |
 
-Verified head-to-head: **2–1 for the raise**, plus two unverified gains and a drift measurement where there was none. ! Window *length* was 90 s on both sides of every row — S02E05 degraded on window **placement**, ¬length. `stride = (spanMs - length)/(count - 1)` → changing the count moves every window, and on MPFC that walks one into a non-speech sketch. **More windows is ¬monotonically more information**, which is the assumption both earlier attempts rested on.
+Verified head-to-head: **2–1 for the raise**, plus two unverified gains and a drift measurement where there was none. ! Window *length* was 90 s on both sides of every row — S02E05 degraded on window **placement**, ¬length. `stride = (spanMs - length)/(count - 1)` → changing the count moves every window, and on Title B that walks one into a non-speech sketch. **More windows is ¬monotonically more information**, which is the assumption both earlier attempts rested on.
 
 | # | Where | Defect | Consequence | Status |
 | --- | --- | --- | --- | --- |
 | W1 | `SyncVerifier.Score` | The reading sits up to **906 ms** from ground truth, and `AlignedWithinMs` is 500 | A title near the bound flips verdict on sampling alone — S02E12 read 600 ms and 325 ms for the same file. ! But the error is **one-directional** — 11 titles, 9 right, 2 refused-in-error, **0 wrongly accepted** → see below | **[A]** |
 | W2 | `SyncVerifier.PlanWindows` :245 | The raise loses S02E05's genuine 612 ms miss to `Inconclusive` | W/ `RequireAudioConfirmation` **on**, `Misaligned` and `Inconclusive` both refuse → no write difference. W/ it **off**, `Misaligned` refuses but `Inconclusive` falls through to the score gate → a possible write. One case in eleven, non-default config only | **[A]** |
-| W3 | `SyncVerifier` :123 | Two extra `silencedetect` passes per verify on a band title | ≈1400 → 1700 ms measured on MPFC, ≈+20%. Sequential in `SampleAsync`'s `foreach` → ¬a fan-out change | **[A]** |
+| W3 | `SyncVerifier` :123 | Two extra `silencedetect` passes per verify on a band title | ≈1400 → 1700 ms measured on Title B, ≈+20%. Sequential in `SampleAsync`'s `foreach` → ¬a fan-out change | **[A]** |
 
 ### W1 measured properly: the check over-refuses, it does ¬over-accept
 
@@ -1261,9 +1282,9 @@ Two fixes were tried and one hypothesis died before the useful measurement was m
 
 | Title | plateau midpoint | median residual | ground truth |
 | --- | --- | --- | --- |
-| TNG S02E02 | 1400 ms | 1399 ms | 775 ms |
-| MPFC S01E02 | 975 ms | 928 ms | 480 ms |
-| MPFC S02E05, 4 win | **575 ms → Misaligned** | **499 ms → Aligned** | **612 ms — genuinely out** |
+| Title D S02E02 | 1400 ms | 1399 ms | 775 ms |
+| Title B S01E02 | 975 ms | 928 ms | 480 ms |
+| Title B S02E05, 4 win | **575 ms → Misaligned** | **499 ms → Aligned** | **612 ms — genuinely out** |
 
 → the sweep was never the imprecise part, and the refinement turned a correct refusal into a **false accept** by moving a reading 76 ms across the bound. Reverted. ! ¬re-propose: the plateau midpoint and the median residual agree to within 50 ms, so there is nothing to win here and a bound to fall over.
 
@@ -1271,17 +1292,17 @@ Two fixes were tried and one hypothesis died before the useful measurement was m
 
 | | gaps (check − truth) |
 | --- | --- |
-| MPFC ×6 | +495, **−906**, +125, +100, +26, −37 |
-| TNG ×5 | +625, +523, +598, +300, +530 |
+| Title B ×6 | +495, **−906**, +125, +100, +26, −37 |
+| Title D ×5 | +625, +523, +598, +300, +530 |
 
-Worst 906 ms; TNG is consistently high, MPFC is not → the bias is per-source, ¬a constant that can be subtracted.
+Worst 906 ms; Title D is consistently high, Title B is not → the bias is per-source, ¬a constant that can be subtracted.
 
 **But the verdicts are almost all right, and wrong only in the safe direction.** Scoring each verdict against ground truth, calling a subtitle genuinely fine at ≤500 ms:
 
 | Outcome | Count | Titles |
 | --- | --- | --- |
-| Correct | **9** | TNG S02E02/03/05/06/07, MPFC S01E07/S01E10/S02E12/S02E05 |
-| Refused a subtitle that was fine | 2 | MPFC S01E02 (read 975, truth 480), S01E05 (read −1250, truth −344) |
+| Correct | **9** | Title D S02E02/03/05/06/07, Title B S01E07/S01E10/S02E12/S02E05 |
+| Refused a subtitle that was fine | 2 | Title B S01E02 (read 975, truth 480), S01E05 (read −1250, truth −344) |
 | **Accepted a subtitle that was out** | **0** | — |
 
 → W1 costs **coverage, ¬safety**: ≈2 in 11 good subtitles refused, and nothing bad written. That is the trade already asked for, so `AlignedWithinMs` stays at 500 and **no undecided band was added** — a band would refuse more of the 9 without removing a risk the evidence shows exists. ! The one measured false *accept* in this whole pass came from a **fix**, ¬from the shipped code.
@@ -1316,7 +1337,7 @@ Buying windows spends window length, and a window too short holds too few onsets
 
 | Title | `= 6` | `= 3` |
 | --- | --- | --- |
-| TNG S02E02 — control, genuinely 1400 ms out | **Misaligned 1400 ms, peak 1.29x, 7 win × 90 s** | **Inconclusive, peak 0.00x, 14 win × 60 s** |
+| Title D S02E02 — control, genuinely 1400 ms out | **Misaligned 1400 ms, peak 1.29x, 7 win × 90 s** | **Inconclusive, peak 0.00x, 14 win × 60 s** |
 
 The measurable control stopped being measurable. Reverted.
 
@@ -1332,20 +1353,20 @@ if (count < DriftWindows && spanMs / (DriftWindows * 3) >= WindowSeconds * 1000L
 
 | Title | before | after |
 | --- | --- | --- |
-| MPFC S01E02 (≈30 min) | Inconclusive, peak 0.00x, 5 win | **Misaligned 975 ms, drift −50 ms, peak 1.49x, 6 win** |
-| Simpsons S01E10 (≈23 min) | Inconclusive, 4 win × 90 s | unchanged — the raise declined, ∵ 6 would cost 14 s a window |
-| Mad Men, TNG, Twin Peaks FWWM | — | **identical** |
+| Title B S01E02 (≈30 min) | Inconclusive, peak 0.00x, 5 win | **Misaligned 975 ms, drift −50 ms, peak 1.49x, 6 win** |
+| Title C S01E10 (≈23 min) | Inconclusive, 4 win × 90 s | unchanged — the raise declined, ∵ 6 would cost 14 s a window |
+| Title A, Title D, Title E | — | **identical** |
 
-**The new MPFC verdict was checked against ground truth**, ¬trusted ∵ it looked like an improvement. `check-vs-embedded.ps1` says that sidecar is genuinely out by 480 ms → the reading is real, ¬a phantom.
+**The new Title B verdict was checked against ground truth**, ¬trusted ∵ it looked like an improvement. `check-vs-embedded.ps1` says that sidecar is genuinely out by 480 ms → the reading is real, ¬a phantom.
 
 ! **A "consistent display lead" was recorded here on two data points and is wrong.** Four titles do ¬support it — the gap between the check and ground truth is measurement variance, ¬a constant that can be subtracted:
 
 | Title | audio check | ground truth | gap |
 | --- | --- | --- | --- |
-| TNG S02E02 | 1400 ms | 775 ms | +625 ms |
-| MPFC S01E02 | 975 ms | 480 ms | +495 ms |
-| MPFC S02E12 | 325 ms | 299 ms | **+26 ms** |
-| MPFC S02E05 | 575 ms | 612 ms | **−37 ms** |
+| Title D S02E02 | 1400 ms | 775 ms | +625 ms |
+| Title B S01E02 | 975 ms | 480 ms | +495 ms |
+| Title B S02E12 | 325 ms | 299 ms | **+26 ms** |
+| Title B S02E05 | 575 ms | 612 ms | **−37 ms** |
 
 → W1 below. The check is accurate on some titles and out by 600 ms on others, and nothing so far predicts which.
 
@@ -1380,7 +1401,7 @@ Scope: the delta since 1.2.5.0 — the two new refusal gates, `RequireAudioConfi
 
 ### V12. The engine invents a ≈0.1% rate factor on unmeasurable titles **[F]**
 
-Ground truth: the video's own embedded track, compared cue-for-cue against the sidecar (`check-vs-embedded.ps1`). Two MPFC episodes, before and after the plugin, both **Retimed** in place:
+Ground truth: the video's own embedded track, compared cue-for-cue against the sidecar (`check-vs-embedded.ps1`). Two Title B episodes, before and after the plugin, both **Retimed** in place:
 
 | | early | late | spread |
 | --- | --- | --- | --- |
@@ -1461,7 +1482,7 @@ Two deferred items taken up before 1.2.5.0. One shipped, one did not.
 
 ### A12 **[F]** — a finished sync is no longer discarded over a print
 
-`RunEngineAsync` salvages the scratch output when the run did ¬time out, produced **no** parseable JSON envelope, and left a file whose cue count is within 5% of its input's. Reproduction (`Mr. Inbetween S02E03`, filename carries U+FF1F) writes 455 cues against an input of 455 → accepted; the same file truncated to 90% counts 410 → refused. Ten wasted syncs in one day of field logs recovered.
+`RunEngineAsync` salvages the scratch output when the run did ¬time out, produced **no** parseable JSON envelope, and left a file whose cue count is within 5% of its input's. Reproduction (`Series L S02E03`, filename carries U+FF1F) writes 455 cues against an input of 455 → accepted; the same file truncated to 90% counts 410 → refused. Ten wasted syncs in one day of field logs recovered.
 
 The four conditions are in `ARCHITECTURE.md`. ! The one worth repeating: a *handled* failure still fails — `{"ok": false}` parses, so this fires only where the CLI died without saying anything at all. Nothing is read out of the broken JSON; the accepted path is the `-o` the plugin itself supplied. The rate bound, the minimum-movement check and the audio check judge a salvaged file exactly as a reported one.
 
@@ -1471,25 +1492,25 @@ The four conditions are in `ARCHITECTURE.md`. ! The one worth repeating: a *hand
 
 | title | shipping check | correlate | r | margin | /rival |
 | --- | --- | --- | --- | --- | --- |
-| Twin Peaks FWWM — measures perfectly | Aligned 275ms, 2.52× | −200ms | 0.106 | 0.023 | 1.27 |
-| Simpsons S01E10 — unmeasurable | Inconclusive | −500ms | 0.104 | 0.023 | 1.28 |
-| TNG S02E02 — measurable | Misaligned 1400ms | 700ms | 0.147 | 0.028 | 1.24 |
-| MPFC S01E02 — unmeasurable | Inconclusive | 3450ms | 0.060 | 0.017 | 1.40 |
-| Mad Men S02E06 — unmeasurable | Inconclusive | 3750ms | **−0.112** | 0.009 | — |
+| Title E — measures perfectly | Aligned 275ms, 2.52× | −200ms | 0.106 | 0.023 | 1.27 |
+| Title C S01E10 — unmeasurable | Inconclusive | −500ms | 0.104 | 0.023 | 1.28 |
+| Title D S02E02 — measurable | Misaligned 1400ms | 700ms | 0.147 | 0.028 | 1.24 |
+| Title B S01E02 — unmeasurable | Inconclusive | 3450ms | 0.060 | 0.017 | 1.40 |
+| Title A S02E06 — unmeasurable | Inconclusive | 3750ms | **−0.112** | 0.009 | — |
 
-**No threshold admits row 1 and excludes row 2.** Twin Peaks is the strongest title in the set by the shipping check; Simpsons cannot be measured at any threshold. On every statistic the correlation offers they agree to three decimals. The raw-overlap sweep was replaced w/ a proper normalized coefficient first (theory: the baseline was burying the peak) — separates no better, and `/rival` *inverts*, ranking MPFC (1.40, unmeasurable) above TNG (1.24, measurable).
+**No threshold admits row 1 and excludes row 2.** Title E is the strongest title in the set by the shipping check; Title C cannot be measured at any threshold. On every statistic the correlation offers they agree to three decimals. The raw-overlap sweep was replaced w/ a proper normalized coefficient first (theory: the baseline was burying the peak) — separates no better, and `/rival` *inverts*, ranking Title B (1.40, unmeasurable) above Title D (1.24, measurable).
 
-**It is also biased against the onset method by the width of the whole tolerance.** Cue boxes are shown early and hang past the end of the line → peak envelope overlap sits earlier than the speech onset by an amount depending on the subtitler's timing style, ¬on the sync. `AlignedWithinMs` = 500ms; observed bias 475ms (Twin Peaks), 700ms (TNG).
+**It is also biased against the onset method by the width of the whole tolerance.** Cue boxes are shown early and hang past the end of the line → peak envelope overlap sits earlier than the speech onset by an amount depending on the subtitler's timing style, ¬on the sync. `AlignedWithinMs` = 500ms; observed bias 475ms (Title E), 700ms (Title D).
 
 It does recover *relative* displacement (an injected 1500ms returns on four of five) — but a displacement it cannot certify and a verdict it would bias by half a second are ¬worth having, ∵ the failure is asymmetric: a wrong `Misaligned` **deletes a good sync**, where `Inconclusive` keeps it.
 
-Mad Men is the clearest evidence: its best correlation over the whole sweep is **negative** — the best available alignment anticorrelates w/ detected speech — and that is precisely what a coarse refuse-only variant would have acted on, at 3750ms. Root cause unchanged from A11: these mixes have no silence between lines → no level threshold, adaptive or fixed, isolates speech. Separating them needs spectral VAD, a different piece of work. `verifycheck --correlate` keeps the prototype and prints the normalized coefficient beside the z-score → the negative result stays re-checkable rather than becoming folklore.
+Title A is the clearest evidence: its best correlation over the whole sweep is **negative** — the best available alignment anticorrelates w/ detected speech — and that is precisely what a coarse refuse-only variant would have acted on, at 3750ms. Root cause unchanged from A11: these mixes have no silence between lines → no level threshold, adaptive or fixed, isolates speech. Separating them needs spectral VAD, a different piece of work. `verifycheck --correlate` keeps the prototype and prints the normalized coefficient beside the z-score → the negative result stays re-checkable rather than becoming folklore.
 
 ### V10. Spectral flux onsets do not rescue them either **[R]**
 
 Independent second idea: read onsets as energy *transients* rather than silence boundaries — a voice starting over a laugh bed steps the level up even though it never lets the level fall. Per-frame RMS from `astats` + `ametadata` at ≈21 ms on the same single decode, band-limited 200–3400 Hz to suppress score and rumble, onsets = crests of the rise. In `verifycheck --flux` w/ `VC_RISE`, `VC_LOOK`, `VC_GAP`, `VC_BAND`; feeds the shipping `Score` so the gate is identical.
 
-It works and does not help. Twin Peaks measures 75 ms as shipped, −1325 ms w/ 1500 ms injected — self-consistent, 100 ms coarser than the silence method, 1.40× against 2.52×. All four unmeasurable titles stay inconclusive across **18 parameter combinations** on Simpsons (rise 4/8/12 dB × lookback 60/150/300 ms × band-limited or not, 349–797 onsets per run). Not one produced a verdict.
+It works and does not help. Title E measures 75 ms as shipped, −1325 ms w/ 1500 ms injected — self-consistent, 100 ms coarser than the silence method, 1.40× against 2.52×. All four unmeasurable titles stay inconclusive across **18 parameter combinations** on Title C (rise 4/8/12 dB × lookback 60/150/300 ms × band-limited or not, 349–797 onsets per run). Not one produced a verdict.
 
 Physical rather than parametric: a laugh bed and an orchestral score live *in* the speech band and are loud → a voice beginning over them is ¬a distinguishable transient. Level detection fails on these mixes in both directions — the floor never falls, and the steps are ¬speech.
 
@@ -1499,21 +1520,21 @@ Physical rather than parametric: a laugh bed and an orchestral score live *in* t
 
 | pairing | score | shown s | per second | offset | rate |
 | --- | --- | --- | --- | --- | --- |
-| Twin Peaks FWWM, own subtitle | 366,011 | 2,270 | 161.3 | −0.030 | 1.000 |
-| Simpsons S01E10, own subtitle | 106,630 | 957 | **111.4** | −0.930 | 1.001 |
-| Sahara, own subtitle | 211,521 | 2,785 | **75.9** | 0.000 | 1.000 |
-| Futurama S01E04, own subtitle | 44,530 | 899 | 49.5 | 1.190 | **1.043** |
-| TNG S02E02, own subtitle | 60,089 | 1,440 | 41.7 | 0.850 | 1.000 |
-| Simpsons S01E10, a foreign subtitle | 14,573 | 1,399 | **10.4** | 31.820 | 1.001 |
-| TNG S02E02, S02E01's subtitle | 13,277 | 1,399 | **9.5** | 34.500 | 1.042 |
+| Title E, own subtitle | 366,011 | 2,270 | 161.3 | −0.030 | 1.000 |
+| Title C S01E10, own subtitle | 106,630 | 957 | **111.4** | −0.930 | 1.001 |
+| Film T, own subtitle | 211,521 | 2,785 | **75.9** | 0.000 | 1.000 |
+| Series F S01E04, own subtitle | 44,530 | 899 | 49.5 | 1.190 | **1.043** |
+| Title D S02E02, own subtitle | 60,089 | 1,440 | 41.7 | 0.850 | 1.000 |
+| Title C S01E10, a foreign subtitle | 14,573 | 1,399 | **10.4** | 31.820 | 1.001 |
+| Title D S02E02, S02E01's subtitle | 13,277 | 1,399 | **9.5** | 34.500 | 1.042 |
 
-**Simpsons is the finding.** A title our own check cannot measure at any threshold by either method separates 11× on the engine's score → the engine's VAD sees it; only our level detector is blind. Sahara — A11, the original "cannot be measured at all" title — reads 75.9 at an offset of exactly 0.000 → it was correctly aligned the whole time and nothing available to the plugin could say so. The foreign baseline is steady at ≈10 across two very different titles.
+**Title C is the finding.** A title our own check cannot measure at any threshold by either method separates 11× on the engine's score → the engine's VAD sees it; only our level detector is blind. Film T — A11, the original "cannot be measured at all" title — reads 75.9 at an offset of exactly 0.000 → it was correctly aligned the whole time and nothing available to the plugin could say so. The foreign baseline is steady at ≈10 across two very different titles.
 
-**Futurama S01E04 is the limit.** 49.5 — inside the honest range — while applying a 1.043 PAL stretch on an NTSC DVDRip, which our check refuses and `MaximumRateDrift` refuses independently. ! A high score is **¬**evidence of a correct sync; it is the engine agreeing w/ itself. This is exactly what the independent audio check exists for, and why the score cannot replace it.
+**Series F S01E04 is the limit.** 49.5 — inside the honest range — while applying a 1.043 PAL stretch on an NTSC DVDRip, which our check refuses and `MaximumRateDrift` refuses independently. ! A high score is **¬**evidence of a correct sync; it is the engine agreeing w/ itself. This is exactly what the independent audio check exists for, and why the score cannot replace it.
 
 → the score is a **floor, never a warrant**. Shipped as `MinimumEngineScore = 20` in `SyncOrchestrator`: real pairings measure 41.7–161.3 per displayed second, unalignable ones 9.5–10.4 → the bar sits at half the lowest true reading and twice the highest false one. Consulted **only** when the post-sync verdict is `Inconclusive`, and it can **only refuse**: a score above the bar changes nothing, and no score overturns a `Misaligned`. It adds a verdict where there is none today and takes none away. `AssyCliRunner` reads the three numbers off the full stderr *before* the 4000-character tail is cut ∵ the engine prints them well above it.
 
-The divisor is empirical rather than principled — seconds of displayed subtitle, which Simpsons exceeds at 111.4 against the engine's own 100 frames/s → ¬a bounded ratio. It separates by 4× at the narrowest across five titles from a 22-minute cartoon to a 2¼-hour film, which is what the bar needs. Normalizing by media duration from the vendored `ffprobe` would cost a probe per sync and was ¬measured to be better.
+The divisor is empirical rather than principled — seconds of displayed subtitle, which Title C exceeds at 111.4 against the engine's own 100 frames/s → ¬a bounded ratio. It separates by 4× at the narrowest across five titles from a 22-minute cartoon to a 2¼-hour film, which is what the bar needs. Normalizing by media duration from the vendored `ffprobe` would cost a probe per sync and was ¬measured to be better.
 
 ---
 
@@ -1528,8 +1549,8 @@ Changed since 1.2.4.0: `SyncVerifier` only, plus two log lines in `SyncOrchestra
 
 | | 4 windows (shipped) | 6 short windows | 6 full windows |
 | --- | --- | --- | --- |
-| Futurama S01E04 candidate, a bogus PAL stretch | Misaligned 1125ms, 1.41× | **Aligned 25ms** | **Inconclusive** |
-| Futurama S01E04 original, unmeasurable | Inconclusive | **Misaligned, drift −5975ms** | **Misaligned, drift −5950ms** |
+| Series F S01E04 candidate, a bogus PAL stretch | Misaligned 1125ms, 1.41× | **Aligned 25ms** | **Inconclusive** |
+| Series F S01E04 original, unmeasurable | Inconclusive | **Misaligned, drift −5975ms** | **Misaligned, drift −5950ms** |
 
 Both variants lose the true positive **and** bring back a drift refusal off half-fits w/ no whole-film answer — V7 exactly. Column 2 shrinks each window to 73s, so the length formula was relaxed to keep 90s in column 3; the outcome does not change → window length is ¬the cause. The half strengths behind those false refusals measure 1.10× and 1.18× against 1.24× for the early half of a real rate error — too thin to gate on. Three windows a side is not enough to fit a half, and no threshold separates it from noise.
 
@@ -1546,7 +1567,7 @@ Both variants lose the true positive **and** bring back a drift refusal off half
 - **Null safety on the refusal path** — a drift verdict can carry a null `BestShiftMs` (the V7 case). `SyncOrchestrator` reads `DriftMs` whenever `drifting` is true and only falls back to `BestShiftMs ?? 0` otherwise; the non-drift path cannot produce a null. No dereference exists on either branch.
 - **`Fit` assigns `strength` on every return** — incl. the `reachable == 0` early exit and the gated null from `BestShift` → `Math.Min(opening, closing)` in `Drift` never reads an unassigned value.
 
-**Regression evidence.** Nine titles measured against their 1.2.4.0 field-log values, each also given a known 1500ms displacement. Every previously-measured title returns **exactly** its logged offset: 12 Angry Men 125ms, 28 Days Later 350ms, 300 250ms, Midnight Diner 125ms, Twin Peaks 275ms, Westworld S01E01 75ms, The Wire S01E01 500ms — the last sitting on the `AlignedWithinMs` boundary and staying `Aligned`. Bambi II stays refused at 1.92×, the Futurama S01E04 candidate at 1.41×. 20,000 Leagues reports inconclusive, and does so w/ the rival test disabled too → ¬a loss. Closest call is The Wire S01E01 at 1.38× against a 1.25× bar — the only measured title inside 0.15 of the threshold; everything else that measures sits at ≥1.9× and everything that does not at ≤1.10×.
+**Regression evidence.** Nine titles measured against their 1.2.4.0 field-log values, each also given a known 1500ms displacement. Every previously-measured title returns **exactly** its logged offset: Film U 125ms, Film V 350ms, Film W 250ms, Series J 125ms, Title E 275ms, Series P S01E01 75ms, Series Q S01E01 500ms — the last sitting on the `AlignedWithinMs` boundary and staying `Aligned`. animated film C stays refused at 1.92×, the Series F S01E04 candidate at 1.41×. Film X reports inconclusive, and does so w/ the rival test disabled too → ¬a loss. Closest call is Series Q S01E01 at 1.38× against a 1.25× bar — the only measured title inside 0.15 of the threshold; everything else that measures sits at ≥1.9× and everything that does not at ≤1.10×.
 
 ---
 
@@ -1555,16 +1576,16 @@ Both variants lose the true positive **and** bring back a drift refusal off half
 Not a checklist pass. One defect class, found by reading the first full scan under 1.2.4.0 and measured against real media w/ `verifycheck --profile`.
 
 **V7. A drift verdict was emitted off two half-fits that had each guessed** **[F]**
-33 subtitles refused in the 1.2.4.0 scan, 26 as drifting, and **every one a TV episode; not one film.** Mr. Inbetween S01E01 scored the whole-film fit at null — the confidence gate correctly declined to answer — and was still refused, on a −900ms disagreement between two halves of two windows each. `Score` ran the drift branch before the null check, and the halves are fitted w/ the same gate applied to a quarter of the evidence. Fixed by requiring six windows before a drift verdict is available at all.
+33 subtitles refused in the 1.2.4.0 scan, 26 as drifting, and **every one a TV episode; not one film.** Series L S01E01 scored the whole-film fit at null — the confidence gate correctly declined to answer — and was still refused, on a −900ms disagreement between two halves of two windows each. `Score` ran the drift branch before the null check, and the halves are fitted w/ the same gate applied to a quarter of the evidence. Fixed by requiring six windows before a drift verdict is available at all.
 
 **V8. The peak-versus-mean test does not separate signal from noise** **[F]**
-`PeakRatio` at 1.4× against the sweep's own mean passes noise routinely ∵ a noise sweep is a field of near-equal local maxima and the best of them clears the mean comfortably. Futurama S01E04 original scored 1.43× and was refused at −3950ms — the extreme edge of the ±4000ms sweep; Mr. Inbetween S01E01 scored 1.50×. ! Raising the bar does not fix it — a genuinely misaligned Futurama candidate scores 2.20×, four percent from Bambi II's 2.32×. Fixed by a second test w/ an actual separation: the winning shift must beat the best shift more than a second away from it by 1.25×. Noise measures 1.04–1.10× there, real misalignment 1.41–1.92×. The halves use 1.1× ∵ a stretched subtitle is smeared across its own error by construction and the full bar refuses every rate error (measured 1.24× on the early half of a 0.04% stretch).
+`PeakRatio` at 1.4× against the sweep's own mean passes noise routinely ∵ a noise sweep is a field of near-equal local maxima and the best of them clears the mean comfortably. Series F S01E04 original scored 1.43× and was refused at −3950ms — the extreme edge of the ±4000ms sweep; Series L S01E01 scored 1.50×. ! Raising the bar does not fix it — a genuinely misaligned Series F candidate scores 2.20×, four percent from animated film C's 2.32×. Fixed by a second test w/ an actual separation: the winning shift must beat the best shift more than a second away from it by 1.25×. Noise measures 1.04–1.10× there, real misalignment 1.41–1.92×. The halves use 1.1× ∵ a stretched subtitle is smeared across its own error by construction and the full bar refuses every rate error (measured 1.24× on the early half of a 0.04% stretch).
 
-**Two candidate causes measured and rejected.** Onset density: Bambi II runs 26 onsets/min, denser than Mr. Inbetween's 25.8 and Futurama's 21 → density separates nothing. More sampled coverage: windows every 2 min instead of 6 gives a 22-minute episode 10 windows over 15 of its 22 minutes and changes no verdict.
+**Two candidate causes measured and rejected.** Onset density: animated film C runs 26 onsets/min, denser than Series L's 25.8 and Series F's 21 → density separates nothing. More sampled coverage: windows every 2 min instead of 6 gives a 22-minute episode 10 windows over 15 of its 22 minutes and changes no verdict.
 
-**Validated by displacement, ¬by opinion.** A subtitle is moved a known 1500ms and the check is asked for that number back. Twin Peaks FWWM: 275ms as shipped, −1225ms displaced, 2.5× strength. TNG S02E02: 1400ms and −100ms, 1.3×. Mad Men S02E12, TNG S01E01-E02 (14 windows), Community S01E01, MPFC S01E02, Simpsons S01E10 cannot return a displacement they were handed — unmeasurable, and each was refused under 1.2.4.0. They now report inconclusive → fails open to syncing and keeping.
+**Validated by displacement, ¬by opinion.** A subtitle is moved a known 1500ms and the check is asked for that number back. Title E: 275ms as shipped, −1225ms displaced, 2.5× strength. Title D S02E02: 1400ms and −100ms, 1.3×. Title A S02E12, Title D S01E01-E02 (14 windows), Series M S01E01, Title B S01E02, Title C S01E10 cannot return a displacement they were handed — unmeasurable, and each was refused under 1.2.4.0. They now report inconclusive → fails open to syncing and keeping.
 
-**A12 root cause, established here** (fix shipped in the twentieth pass). The `UnicodeEncodeError` crashes — 10 in this log — are frozen CPython writing its JSON result to a redirected stdout under the machine's ANSI codepage. A U+FF1F in a Mr. Inbetween filename, echoed back into the result object. ! The obvious fix — `PYTHONUTF8` + `PYTHONIOENCODING` in the allowlisted child environment — was written and **measured not to work**: a PyInstaller freeze runs under an isolated interpreter configuration that ignores every `PYTHON*` variable. Reproduced w/ and without both set: identical crash, same frames (`main:812 → cmd_sync:277 → _emit_json:240 → dump:182 → cp1252 encode:19`). What the reproduction *did* establish is the shape of the real fix: **the sync completes** — stdout carries `{"ok": true, "input":` before the exception and the `-o` file is written in full, 29121 bytes of valid SRT, byte-identical w/ and without the variables. Only the status print dies, and the plugin does not need that JSON.
+**A12 root cause, established here** (fix shipped in the twentieth pass). The `UnicodeEncodeError` crashes — 10 in this log — are frozen CPython writing its JSON result to a redirected stdout under the machine's ANSI codepage. A U+FF1F in a Series L filename, echoed back into the result object. ! The obvious fix — `PYTHONUTF8` + `PYTHONIOENCODING` in the allowlisted child environment — was written and **measured not to work**: a PyInstaller freeze runs under an isolated interpreter configuration that ignores every `PYTHON*` variable. Reproduced w/ and without both set: identical crash, same frames (`main:812 → cmd_sync:277 → _emit_json:240 → dump:182 → cp1252 encode:19`). What the reproduction *did* establish is the shape of the real fix: **the sync completes** — stdout carries `{"ok": true, "input":` before the exception and the `-o` file is written in full, 29121 bytes of valid SRT, byte-identical w/ and without the variables. Only the status print dies, and the plugin does not need that JSON.
 
 ! **Do ¬set `StandardOutputEncoding` to UTF-8.** Tried and reverted: the child writes the ANSI codepage whenever it *can* encode → declaring UTF-8 would mis-decode every accented path that works today.
 
@@ -1572,7 +1593,7 @@ Not a checklist pass. One defect class, found by reading the first full scan und
 
 ## 2026-08-15 (seventeenth pass) — the audio becomes the arbiter, and four settings disappear
 
-`MaximumOffsetMs` deleted. It bounded how far a result moved and never asked whether the destination was right — which is how ffsubsync mis-latched Bambi II: a correctly-timed subtitle dragged 1490ms early, well inside the old one-minute bound and therefore accepted.
+`MaximumOffsetMs` deleted. It bounded how far a result moved and never asked whether the destination was right — which is how ffsubsync mis-latched animated film C: a correctly-timed subtitle dragged 1490ms early, well inside the old one-minute bound and therefore accepted.
 
 `SyncVerifier` replaces it, running twice per target off **one** read of the audio. Before the engine it decides whether the subtitle needs syncing at all; after, whether the result may be written. Both fail open — an inconclusive answer syncs, and keeps.
 
@@ -1589,14 +1610,14 @@ Four settings gone from the config model, ¬merely hidden: `MaximumOffsetMs`, `M
 | V3 | `BestShift` reported the **low edge** of the match plateau | Every shift within the ±250ms tolerance scores identically; taking the first strictly better shift returned the earliest → a systematic 250ms bias in the direction that makes a good subtitle look early. Now keeps every shift at the peak and returns the middle. Caught by `verifycheck`, which failed all four fitting cases by exactly 250ms |
 | V4 | A refusal was stamped on the `Sync` stage | `Fail` funnelled through `SafeUpsert`, which stamped `Sync` → a subtitle the audio refused reported a failed *synchronization*, the one thing that had not failed. `Fail` now takes the stage kind |
 | V5 | The downmix was applied **after** the measurement | `-ac 1` is an *output* option → ffmpeg applies it downstream of the filter graph and `silencedetect` read the source layout. On 5.1 it reports silence only where *every* channel is quiet → a continuous music bed in the surrounds hides every dialogue pause and the whole sweep goes flat. Now `aformat=channel_layouts=mono` inside the graph. `check-cue-lead.mjs` had the identical bug |
-| V6 | The centre-channel read silently produced **silence** on stereo | The first fix for V5 used `pan=mono\|c0=FC`. On a stereo source ffmpeg fills the missing channel w/ zeros, **exits 0**, and returns one silence spanning the window → the "did it fail?" fallback never fired and every stereo title measured off near-silence (Old Yeller: 13 onsets across 13 windows). Removed rather than repaired — on the one 5.1 title available the centre channel yielded *fewer* usable onsets than the downmix |
-| V7 | The hit floor was unreachable under sampling | `BestShift` demanded 25 matching cues, an absolute count, while onsets exist only inside the sampled windows (≈a tenth of a feature). Bambi II peaked at 21 hits out of 46 reachable cues — a textbook 45% peak — and was thrown away as inconclusive. Floor is now `max(12, ¼ of reachable cues)` |
+| V6 | The centre-channel read silently produced **silence** on stereo | The first fix for V5 used `pan=mono\|c0=FC`. On a stereo source ffmpeg fills the missing channel w/ zeros, **exits 0**, and returns one silence spanning the window → the "did it fail?" fallback never fired and every stereo title measured off near-silence (Film AC: 13 onsets across 13 windows). Removed rather than repaired — on the one 5.1 title available the centre channel yielded *fewer* usable onsets than the downmix |
+| V7 | The hit floor was unreachable under sampling | `BestShift` demanded 25 matching cues, an absolute count, while onsets exist only inside the sampled windows (≈a tenth of a feature). animated film C peaked at 21 hits out of 46 reachable cues — a textbook 45% peak — and was thrown away as inconclusive. Floor is now `max(12, ¼ of reachable cues)` |
 | V8 | A rate error beat the sweep and read as inconclusive | When no single shift fits the film the global fit returns null, and a rate error is exactly that case. `Score` now computes the half-against-half drift first, and a disagreement past `AlignedWithinMs` refuses whether or not the global fit landed |
 
 ### Accepted, tracked
 
 **A11. A subtitle needing a rate correction cannot be measured before the fix** **[A]**
-Sahara yields no peak at any shift out to ±20s, sampled or whole-track. Running the engine explained it: that subtitle is 26.5s out **and** PAL-rated against film-rate video (1.043 = 25/23.976) → its cues drift minutes away and no shift inside a ±4s sweep can align them. The verifier says inconclusive, the pre-flight check falls through, the engine corrects both, and the post-check scores the result **Aligned at 200ms w/ zero drift** → the failure is open in exactly the direction that matters. ! A subtitle too broken to measure is a subtitle that needs syncing. (Later: V11 shows the engine's own score reads Sahara at 75.9 w/ offset 0.000 — it was aligned all along.)
+Film T yields no peak at any shift out to ±20s, sampled or whole-track. Running the engine explained it: that subtitle is 26.5s out **and** PAL-rated against film-rate video (1.043 = 25/23.976) → its cues drift minutes away and no shift inside a ±4s sweep can align them. The verifier says inconclusive, the pre-flight check falls through, the engine corrects both, and the post-check scores the result **Aligned at 200ms w/ zero drift** → the failure is open in exactly the direction that matters. ! A subtitle too broken to measure is a subtitle that needs syncing. (Later: V11 shows the engine's own score reads Film T at 75.9 w/ offset 0.000 — it was aligned all along.)
 
 **A12. `assy-cli` crashes writing its JSON result on non-ASCII output** — root-caused in the eighteenth pass, **[F]** in the twentieth.
 
@@ -1609,17 +1630,17 @@ Sahara yields no peak at any shift out to ±20s, sampled or whole-track. Running
 - **Write scoping** — the rename is a `File.Move` w/ no overwrite, abandoned when the target name exists, caught when another writer takes it first.
 - **Status endpoint** — new failure categories render through the page's existing `escapeHtml` → engine text containing a media path cannot inject markup.
 
-**Calibration.** Five titles, as shipped and w/ a −1490ms error injected (the exact Bambi II mis-sync):
+**Calibration.** Five titles, as shipped and w/ a −1490ms error injected (the exact animated film C mis-sync):
 
 | Title | Audio | As shipped | Injected |
 | --- | --- | --- | --- |
-| Bambi II | AVI, MP3 stereo | Misaligned 600ms | Misaligned 2125ms |
-| Superbad | MP4, AAC | Aligned 50ms, drift −125ms | Misaligned 1600ms |
-| Aladdin | MKV | Aligned 75ms, drift 50ms | Misaligned 1575ms |
-| Old Yeller | AVI, mono MP3 | Aligned −100ms, drift −325ms | Misaligned 1375ms |
-| Sahara | MKV, DTS 5.1 | Inconclusive (26.5s out, PAL-rated) | Inconclusive |
+| animated film C | AVI, MP3 stereo | Misaligned 600ms | Misaligned 2125ms |
+| Film AA | MP4, AAC | Aligned 50ms, drift −125ms | Misaligned 1600ms |
+| Film AB | MKV | Aligned 75ms, drift 50ms | Misaligned 1575ms |
+| Film AC | AVI, mono MP3 | Aligned −100ms, drift −325ms | Misaligned 1375ms |
+| Film T | MKV, DTS 5.1 | Inconclusive (26.5s out, PAL-rated) | Inconclusive |
 
-Every injected error refused, no correct subtitle refused. The Bambi II reading independently confirms a user report of ≈half a second of lag in VLC on that exact file, and it is what calibrates `AlignedWithinMs`: three known-good subtitles measure inside ±100ms, the one that is audibly wrong measures 600ms.
+Every injected error refused, no correct subtitle refused. The animated film C reading independently confirms a user report of ≈half a second of lag in VLC on that exact file, and it is what calibrates `AlignedWithinMs`: three known-good subtitles measure inside ±100ms, the one that is audibly wrong measures 600ms.
 
 ---
 
@@ -1630,13 +1651,13 @@ Every injected error refused, no correct subtitle refused. The Bambi II reading 
 
 ! `MaximumRateDrift` deliberately stays in `SyncOrchestrator.cs` — `check-rate-bound.mjs` greps that file for it, and moving the constant would silently disarm the check.
 
-**Nothing measured today changes value.** The old endpoint measurement is kept as `Endpoints` and runs when either file is unreadable, when fewer than `MinimumPairs` (8) cues pair, or when the matched span is under `MinimumSpanMs` → a subtitle the matcher cannot handle gets exactly the answer it got before, and no case that previously returned a number now returns null. What changes is the affected 1.6%: Atlantis' four spurious 76628ms rejections become the real shift.
+**Nothing measured today changes value.** The old endpoint measurement is kept as `Endpoints` and runs when either file is unreadable, when fewer than `MinimumPairs` (8) cues pair, or when the matched span is under `MinimumSpanMs` → a subtitle the matcher cannot handle gets exactly the answer it got before, and no case that previously returned a number now returns null. What changes is the affected 1.6%: Film AJ' four spurious 76628ms rejections become the real shift.
 
 Records carry `MeasurementVersion`, and `SyncStore.Load` re-opens any `Failed` record whose `RejectedOffsetMs` was set by an older rule — ! a rejection measured by a rule that no longer exists is not evidence about the current one. Stamping marks the store dirty so the version persists; without that every restart re-opened the same rejections.
 
 `measurecheck` links the real source, eleven cases. Its mutation note is a real defect the first draft had: `KeyFor` reassigned `tail` while iterating matches whose indices referred to the original string → end-timestamp digits leaked into the key → keys only matched when timings were unchanged → every shifted case fell through to the endpoints, and the fix would have been a no-op in production.
 
-Measured against the live library: on 9 non-stripped backup/output pairs the shipping probe reproduces the recorded shift **exactly on 8**. The one disagreement is `Wallace and Gromit` (recorded 20ms, measured 59420ms), a known-affected file, and it matches the independent Node measurement to the millisecond.
+Measured against the live library: on 9 non-stripped backup/output pairs the shipping probe reproduces the recorded shift **exactly on 8**. The one disagreement is `Film AG` (recorded 20ms, measured 59420ms), a known-affected file, and it matches the independent Node measurement to the millisecond.
 
 **A1. `TryReadCues` materialized an unbounded media-tree file** **[F]** — `File.ReadAllLines` on a path from the media tree, where the pre-existing `TryGetLastCueMs` on the same class streamed w/ `File.ReadLines`. Now a capped read into a `List<string>` at `MaxLinesRead`. (See S2, twenty-first pass: the cap bounds lines, ¬bytes.)
 
@@ -1666,15 +1687,15 @@ M4's `ItemChangeGate` cannot arbitrate this — the scheduled task deliberately 
 
 New `TargetLocks`: one lease per `(ItemId, TargetKey)`, taken before the record is read and held across the queue wait → the read is current for as long as it is used. Refcounted so the map drops an entry when its last holder leaves. The lease is always taken before the queue permit and a worker holds only one → the two cannot cycle.
 
-**P2. A failed OCR was retried on every scan, forever** — M3's shape in a different place. `CaptureFingerprint` ran *after* the Convert stage → an OCR failure returned w/ `VideoPartialHash` still null, `FingerprintMatches` false, and `IsExhausted` structurally unable to match. `Gravity`'s bitmap track timed out after twenty minutes and was queued to do it again on the next scan, holding one of eight permits each time. `CaptureFingerprint` now runs before the first stage that can fail; it never needed the converted path — an embedded target returns on the video hash alone and an external target always has a `SubtitlePath`.
+**P2. A failed OCR was retried on every scan, forever** — M3's shape in a different place. `CaptureFingerprint` ran *after* the Convert stage → an OCR failure returned w/ `VideoPartialHash` still null, `FingerprintMatches` false, and `IsExhausted` structurally unable to match. `Film R`'s bitmap track timed out after twenty minutes and was queued to do it again on the next scan, holding one of eight permits each time. `CaptureFingerprint` now runs before the first stage that can fail; it never needed the converted path — an embedded target returns on the video hash alone and an external target always has a `SubtitlePath`.
 
-**P3. Identical sidecars each paid a full engine run** — `Atlantis: Milo's Return` carries four byte-identical sidecars (one SHA-256 across `.eng.srt`, `.eng.0/1/2.srt`) → four 20-second engine runs all reaching the identical rejection. `SubtitleDeduplicator` cannot collapse them: `ToCandidate` requires `Synced` or `Skipped`, all four are `Failed`, and the slot is poisoned by design. `SettledTwin` now adopts the outcome of another record on the same item w/ the same source hash, video hash and settings stamp. ! Restricted to outcomes that wrote nothing **and** came from a measurement — a rejected offset or a below-minimum skip. A tool failure or timeout is never adopted ∵ that can be transient and deserves its retry.
+**P3. Identical sidecars each paid a full engine run** — `Film AJ` carries four byte-identical sidecars (one SHA-256 across `.eng.srt`, `.eng.0/1/2.srt`) → four 20-second engine runs all reaching the identical rejection. `SubtitleDeduplicator` cannot collapse them: `ToCandidate` requires `Synced` or `Skipped`, all four are `Failed`, and the slot is poisoned by design. `SettledTwin` now adopts the outcome of another record on the same item w/ the same source hash, video hash and settings stamp. ! Restricted to outcomes that wrote nothing **and** came from a measurement — a rejected offset or a below-minimum skip. A tool failure or timeout is never adopted ∵ that can be transient and deserves its retry.
 
-**P4 context** (fixed in the sixteenth pass): `MeasureChange` took the constant offset as `|firstCueAfter − firstCueBefore|`, assuming the engine preserves the first cue. Subtitles converted by common tooling carry a **zero-duration marker cue** at t≈0 holding the source framerate, and `ffsubsync` drops it → the measurement compared the marker against the first real line of dialogue and reported the gap as a shift that never happened. Atlantis is the whole of it: first cue `00:00:00,041 --> 00:00:00,041` containing `25.000`, first dialogue at `00:01:19,788`, reported movement 76628ms against a 60000ms limit. **Four of the six offset-limit rejections in the entire store are that one film's four copies**, every one spurious. A library scan found the pattern in 18 of 1161 source subtitles (1.6%); the markers were `25.000`, `***`, `_`, and bare musical notes.
+**P4 context** (fixed in the sixteenth pass): `MeasureChange` took the constant offset as `|firstCueAfter − firstCueBefore|`, assuming the engine preserves the first cue. Subtitles converted by common tooling carry a **zero-duration marker cue** at t≈0 holding the source framerate, and `ffsubsync` drops it → the measurement compared the marker against the first real line of dialogue and reported the gap as a shift that never happened. Film AJ is the whole of it: first cue `00:00:00,041 --> 00:00:00,041` containing `25.000`, first dialogue at `00:01:19,788`, reported movement 76628ms against a 60000ms limit. **Four of the six offset-limit rejections in the entire store are that one film's four copies**, every one spurious. A library scan found the pattern in 18 of 1161 source subtitles (1.6%); the markers were `25.000`, `***`, `_`, and bare musical notes.
 
-**Validation.** `check-sync-output.mjs` compares a shipped subtitle against its vault backup: cue identity, fitted shift + rate, monotonicity, dialogue retention through a hearing-impaired strip, last cue against the video's real duration via the vendored `ffprobe`. Twenty-two titles checked against `records.json`; every recorded shift reconciled, **including all seven hearing-impaired strips** — `300` (183 marked cues → 0), `Narcos` (224), `Twin Peaks` (146), `Scooby-Doo` (97), `Kids Next Door` (74), `Futurama` (28), `Nathan For You` (11) — dialogue retained, ¬reordered or negative cues anywhere. Rate corrections cluster on 4.27% (25/23.976) and 4.17% (25/24), the conversions those bounds exist to admit.
+**Validation.** `check-sync-output.mjs` compares a shipped subtitle against its vault backup: cue identity, fitted shift + rate, monotonicity, dialogue retention through a hearing-impaired strip, last cue against the video's real duration via the vendored `ffprobe`. Twenty-two titles checked against `records.json`; every recorded shift reconciled, **including all seven hearing-impaired strips** — `Film W` (183 marked cues → 0), `Series Y` (224), `Title E` (146), `Film AH` (97), `Series G` (74), `Series F` (28), `Series K` (11) — dialogue retained, ¬reordered or negative cues anywhere. Rate corrections cluster on 4.27% (25/23.976) and 4.17% (25/24), the conversions those bounds exist to admit.
 
-Two results worth knowing independently of P4: `Top Gear: Apocalypse` ends its subtitles 32 min past the video's 73-min runtime and `Pete's Dragon` ends 32 min early against 128 min — both look like a subtitle from a **different cut**, which the plugin cannot detect and happily retimed. `The Wire` and `Drake and Josh` were inconclusive; their strips rewrote too much text for the matcher to pair enough cues.
+Two results worth knowing independently of P4: `Film AD` ends its subtitles 32 min past the video's 73-min runtime and `Film AF` ends 32 min early against 128 min — both look like a subtitle from a **different cut**, which the plugin cannot detect and happily retimed. `Series Q` and `Series Z` were inconclusive; their strips rewrote too much text for the matcher to pair enough cues.
 
 ---
 
@@ -1703,7 +1724,7 @@ Not a checklist pass. Came out of reading a live full-scan log against a real li
 
 | # | Defect | Why it mattered | Status |
 | --- | --- | --- | --- |
-| M1 | The deduplicator deleted a file as its **own** duplicate | `Group` built one `Candidate` per *target*. When `GetMediaStreams` returns the same external path twice, two targets share a `Key`, resolve to the same `SyncRecord`, and become two distinct `Candidate` objects naming one file → `ReferenceEquals` is false, similarity scores 100%/100%, and the file is deleted as a duplicate of itself. Confirmed on disk: `Lilo and Stitch 2 (2005).eng.0.srt` and `Fun and Fancy Free (1947).eng.srt` were gone. Two independent guards: a `seen` path set in `Group`, and a path-equality test alongside `ReferenceEquals` in the removal loop — either alone closes the observed case; both kept ∵ they fail differently. The vault copy meant nothing was unrecoverable | **[F]** |
+| M1 | The deduplicator deleted a file as its **own** duplicate | `Group` built one `Candidate` per *target*. When `GetMediaStreams` returns the same external path twice, two targets share a `Key`, resolve to the same `SyncRecord`, and become two distinct `Candidate` objects naming one file → `ReferenceEquals` is false, similarity scores 100%/100%, and the file is deleted as a duplicate of itself. Confirmed on disk: `Film AL 2 (2005).eng.0.srt` and `Film AM (1947).eng.srt` were gone. Two independent guards: a `seen` path set in `Group`, and a path-equality test alongside `ReferenceEquals` in the removal loop — either alone closes the observed case; both kept ∵ they fail differently. The vault copy meant nothing was unrecoverable | **[F]** |
 | M2 | A backup that could not be taken was reported as a failed removal | Second-order M1: pass 2 called `_vault.Store` on a file pass 1 had deleted, got null, logged "Backup failed … leaving the duplicate in place". The gate behaved correctly — no backup, no delete — so never a data-loss risk, only a misleading count. Closed by M1 | **[F]** |
 | M3 | A deleted sidecar was retried on every scan, **forever** | `Remove` leaves `Status = Synced` w/ `OutputPath` naming the deleted file → `IsStillCurrent` fails on the missing file, the engine is handed an input that is not there, and `IsExhausted` can never match ∵ its fingerprint needs that same missing file to hash. The record was structurally incapable of settling. Six items in one scan. `RunPipelineAsync` now checks an external target's sidecar exists between `IsStillCurrent` and extraction and records `Skipped`, a stable state | **[F]** |
 | M4 | `RefreshItemAfterSync` fed the library event handler **its own output** | Every write queues a metadata refresh; Jellyfin answers w/ `ItemUpdated`; the handler treated that as a fresh change. The 30s debounce collapses a burst but ¬a refresh arriving later → a full scan grew a second wave of event-driven syncs behind itself, each paying a full SHA-256 of the subtitle and a 128 KB partial hash of the video over SMB to conclude nothing had changed. ! That wave runs under `_shutdownCts`, outside the scheduled task's control — most of why stopping the task appeared not to stop anything. Fixed w/ `ItemChangeGate`: a stats-only per-item signature checked before discovery on the event path and committed by both entry points *after* processing → the refresh a write provokes compares equal. In memory by design; the durable correctness gate is still `IsStillCurrent` | **[F]** |
@@ -1757,9 +1778,9 @@ Found in a user's scan log. Three targets failed the 120,000 ms limit:
 
 | title | rejected shift | last cue | shift / last cue |
 | --- | --- | --- | --- |
-| 20,000 Leagues Under the Sea (1954) | 311,050 ms | 02:01:32 | **4.265%** |
-| Top Gear: Apocalypse | 278,014 ms | 01:40:40 | 4.603% |
-| 101 Dalmatians II | 180,596 ms | 01:13:23 | 4.101% |
+| Film X | 311,050 ms | 02:01:32 | **4.265%** |
+| Film AD | 278,014 ms | 01:40:40 | 4.603% |
+| Film AE | 180,596 ms | 01:13:23 | 4.101% |
 
 `25 / 23.976 − 1` is **4.271%**. ¬wrong-audio latches — PAL-sourced subtitles against film-rate video, and ffsubsync's rate correction was almost certainly right. Cause was an interaction the tenth pass introduced: F6 redefined `MeasureShift` as the *larger* of the displacement at each end (correct for catching a blowup) but `MaximumOffsetMs` kept its 120,000 ms default, chosen when the measurement meant a constant shift. Under a rate correction the end-of-file displacement is `runtime × ratio` → the gate rejects everything past `120000 / 0.0427` ≈ **47 minutes**. ! Every feature-length title needing a framerate fix refused **by construction**, and a framerate mismatch is the most common desync there is.
 
@@ -1767,7 +1788,7 @@ Fixed by splitting the measurement: `MeasureChange` returns `ConstantMs` (displa
 
 | case | constant | rate | verdict |
 | --- | --- | --- | --- |
-| 20,000 Leagues / Top Gear / 101 Dalmatians (PAL, real) | 200 ms | 104.27% | accept *(was reject)* |
+| Film X / Film AD / Film AE (PAL, real) | 200 ms | 104.27% | accept *(was reject)* |
 | PAL plus a genuine 3 s shift | 3,000 ms | 104.27% | accept |
 | ordinary 4 s shift | 4,000 ms | 100.00% | accept |
 | already in sync | 10 ms | 100.00% | skip |
